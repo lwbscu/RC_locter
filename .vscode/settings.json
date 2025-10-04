@@ -1,0 +1,6 @@
+{
+  "cmake.sourceDirectory": "D:/STM32CubeMx/Project_File/STM32_Project/locter/DSP/src",
+  "files.associations": {
+    "stm32f4xx_can.h": "c"
+  }
+}
