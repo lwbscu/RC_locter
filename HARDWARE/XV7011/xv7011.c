@@ -112,14 +112,3 @@ void XV7011_ReadData16(int16_t *data)
 	XV7011_ReadBytes(GYRO_DAT_ACCON, 2, buffer);
 	*data = (int16_t)(((buffer[0]) << 8) | buffer[1]);
 }
-
-
-
-
-
-
-
-
-
-
-

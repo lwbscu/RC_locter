@@ -18,5 +18,3 @@ void UASRT1_Init(u32 bound);
 void USART3_Init(u32 bound);
 void UASRT1_DMA_TX(void);
 #endif
-
-

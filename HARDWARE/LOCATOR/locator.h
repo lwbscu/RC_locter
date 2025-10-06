@@ -55,4 +55,3 @@ void Locator_USART_SendData(LocatorDataTypedef *locator);
 
 
 #endif // !__LOCATOR_H
-

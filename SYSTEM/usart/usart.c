@@ -1,19 +1,14 @@
 #include "sys.h"
 #include "usart.h"
-//////////////////////////////////////////////////////////////////////////////////
 //如果使用ucos,则包括下面的头文件即可.
 #if SYSTEM_SUPPORT_OS
 #include "includes.h" //ucos 使用
 #endif
-//////////////////////////////////////////////////////////////////////////////////
-
 uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
 uint8_t UART1_Use_DMA_Tx_Flag;
 
 uint8_t locatorResetflag = 0;
-
-//////////////////////////////////////////////////////////////////
 //加入以下代码,支持printf函数,而不需要选择use MicroLIB
 //usart1用于给分控传定位数据；usart3用于给vofa传调试数据
 #if 1
@@ -136,8 +131,6 @@ void UASRT1_DMA_TX(void)
 	} // donothing
 }
 
-
-
 void USART3_Init(u32 bound)
 {
 	// GPIO端口设置
@@ -180,7 +173,6 @@ void USART3_Init(u32 bound)
 	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  // IRQ通道使能
 	NVIC_Init(&NVIC_InitStructure);							  //根据指定的参数初始化VIC寄存器、
 }
-
 
 void USART1_IRQHandler(void) //串口1中断服务程序
 {
