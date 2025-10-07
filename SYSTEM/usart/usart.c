@@ -189,19 +189,19 @@ void USART1_IRQHandler(void) //串口1中断服务程序
 			UART1_Use_DMA_Tx_Flag = 0;
 		}
 		
-    if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
-    {
-        Res = USART_ReceiveData(USART1);
-        if(Res=='A')
-        {
-        __set_FAULTMASK(1); //关闭所有中断
-        NVIC_SystemReset(); //进行软件复位
-        }
-      
-       USART_ClearFlag(USART1, USART_IT_RXNE);
-        USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
+		if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
+		{
+			Res = USART_ReceiveData(USART1);
+			if(Res=='A')
+			{
+			__set_FAULTMASK(1); //关闭所有中断
+			NVIC_SystemReset(); //进行软件复位
+			}
+		
+			USART_ClearFlag(USART1, USART_IT_RXNE);
+			USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
 
-    }
+		}
 	}
 #if SYSTEM_SUPPORT_OS
 	OSIntExit(); //退出中断

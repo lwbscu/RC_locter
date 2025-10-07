@@ -68,17 +68,31 @@ void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 //读入编码器的数值，与此时的姿态角计算新的空间坐标系中的坐标
 void Locator_Calculate(LocatorDataTypedef *locator)
 {
-	float angleCal=locator->yaw + OFFSET_ANGLE;//定位仪与世界坐标系的角度差
-   AngleNormal(&angleCal);//将角度归一化
+    float angleCal = locator->yaw + OFFSET_ANGLE;
+    AngleNormal(&angleCal);
 
-   //读出编码器的数值，换算成距离
-   locator->dis_p = (float)TIM2_Encoder_Read() * ENCODER_SCALE_FACTOR;
-   locator->dis_q = -(float)TIM4_Encoder_Read() * ENCODER_SCALE_FACTOR;
-   
-   
-   //将定位仪坐标系中坐标的变化量变换到空间坐标系中，并完成累加
-   locator->pos_x += locator->dis_p * arm_cos_f32(Angle2Rad(angleCal)) - locator->dis_q * arm_sin_f32(Angle2Rad(angleCal));
-   locator->pos_y += locator->dis_p * arm_sin_f32(Angle2Rad(angleCal)) + locator->dis_q * arm_cos_f32(Angle2Rad(angleCal));
+    // 读出编码器的数值
+    int encoder1 = TIM2_Encoder_Read();
+    int encoder2 = TIM4_Encoder_Read();
+    
+    // 死区滤波：只有变化量超过阈值才处理
+    if (abs(encoder1) > ENCODER_NOISE_THRESHOLD) {
+        locator->dis_p = (float)encoder1 * ENCODER_SCALE_FACTOR;
+    } else {
+        locator->dis_p = 0;  // 在死区内，认为没有移动
+    }
+    
+    if (abs(encoder2) > ENCODER_NOISE_THRESHOLD) {
+        locator->dis_q = -(float)encoder2 * ENCODER_SCALE_FACTOR;
+    } else {
+        locator->dis_q = 0;
+    }
+    
+    // 坐标变换
+    locator->pos_x += locator->dis_p * arm_cos_f32(Angle2Rad(angleCal)) 
+                    - locator->dis_q * arm_sin_f32(Angle2Rad(angleCal));
+    locator->pos_y += locator->dis_p * arm_sin_f32(Angle2Rad(angleCal)) 
+                    + locator->dis_q * arm_cos_f32(Angle2Rad(angleCal));
 }
 
 
