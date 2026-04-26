@@ -13,6 +13,7 @@
 
 	#include "arm_math.h"
 	#include "arm_const_structs.h"
+	#include <math.h>
 
 	// 软件复位函数
 	void System_Reset(void)
@@ -40,10 +41,19 @@
 				Locator_Calculate(&locator);
 				locatorCalflag = 0;
 			}
-			if (locatorSendflag == 1) // 10ms串口发送一次，串口DMA耗时水平不超过2.5ms，合理
+			if (locatorSendflag == 1) // 50ms串口发送一次
 			{
 				Locator_USART_SendData(&locator); // 串口发送数据
-				UsartPrintf(USART3, "%.3f,%.3f,%.3f,%.3f\n", locator.pos_x, locator.pos_y, locator.yaw,atan(locator.pos_y/locator.pos_x));
+				UsartPrintf(USART3, "x=%.3f,y=%.3f,yaw=%.3f,heading=%.3f,e1=%d,e2=%d,dp=%.4f,dq=%.4f,corr=%.4f\n",
+						   locator.pos_x,
+						   locator.pos_y,
+						   locator.yaw,
+						   atan2f(locator.pos_y, locator.pos_x) * 57.2957795f,
+						   locator_debug.enc1_cnt,
+						   locator_debug.enc2_cnt,
+						   locator.dis_p,
+						   locator.dis_q,
+						   locator_debug.rotation_correction);
 				
 				locatorSendflag = 0;
 			}

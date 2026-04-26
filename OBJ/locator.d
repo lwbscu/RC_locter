@@ -42,6 +42,7 @@
 ..\obj\locator.o: ..\FWLIB\STM32F4xx_StdPeriph_Driver\inc\stm32f4xx_dac.h
 ..\obj\locator.o: ..\FWLIB\STM32F4xx_StdPeriph_Driver\inc\stm32f4xx_dcmi.h
 ..\obj\locator.o: ..\FWLIB\STM32F4xx_StdPeriph_Driver\inc\stm32f4xx_fsmc.h
+..\obj\locator.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\obj\locator.o: ..\HARDWARE\ENCODER\encoder.h
 ..\obj\locator.o: ..\HARDWARE\XV7011\xv7011.h
 ..\obj\locator.o: ..\SYSTEM\delay\delay.h

@@ -1,11 +1,12 @@
 #include "locator.h"
-
+#include <stdlib.h>
+#include <math.h>
 #include "encoder.h"
 #include "xv7011.h"
 #include "usart.h"
 #include "tim.h"
 #include "filter.h"
-
+#define ENCODER_NOISE_THRESHOLD 1
 //数据格式变换使用到的定义
 #define BYTE0(dwTemp)       ( *( (char *)(&dwTemp) + 0) )
 #define BYTE1(dwTemp)       ( *( (char *)(&dwTemp) + 1) )
@@ -15,6 +16,7 @@ static void AngleNormal(float *angle);
 static float Angle2Rad(float angle);
 
 LocatorDataTypedef locator = {0, 0, ORIGINAL_X, ORIGINAL_Y, ORIGINAL_ANGLE};
+LocatorDebugTypedef locator_debug = {0, 0, 0, 0, 0};
 
 float GYRO_OFFSET = 0;//陀螺仪偏移量
 
@@ -36,31 +38,49 @@ int min_lost=0;
 void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 {
     int32_t gyro;//原始数据
-    float yaw;//滤波后的数据
+    float gyro_filt;//滤波后的数据
+    float gyro_err;
+    float yaw_rate;
+    float abs_yaw_rate;
+
     XV7011_ReadData32(&gyro);//读出
-    yaw = WindowFilter(&Gyro_Window, gyro);//滤波
+    gyro_filt = WindowFilter(&Gyro_Window, gyro);//滤波
     
-            if(yaw >= 8388000 )
+            if(gyro_filt >= 8388000 )
     {
         max_lost++;
     }
-        if(yaw <= -8388000 )
+        if(gyro_filt <= -8388000 )
     {
         min_lost++;
     }
-    
-    yaw = -(yaw - GYRO_OFFSET); //取逆时针为正，消除偏移
-        if (!(yaw > -NOISE_FILTERDATA && yaw < NOISE_FILTERDATA))//消除抖动，当变化量超过NOISE_FILTERDATA时才进行积分
+
+    // 先用当前偏置估计误差，再在低角速度区慢速跟踪偏置，避免静止自增
+    gyro_err = gyro_filt - GYRO_OFFSET;
+    if (fabsf(gyro_err) < GYRO_BIAS_UPDATE_GATE)
     {
-        if(yaw < 0)
-        {
-            locator->yaw += yaw * GYRO_SCALE_FACTOR_Z;
-        }
-        else if(yaw >= 0)
-        {
-            locator->yaw += yaw * GYRO_SCALE_FACTOR_F;
-        }
-        
+        GYRO_OFFSET += GYRO_BIAS_ADAPT_ALPHA * gyro_err;
+        gyro_err = gyro_filt - GYRO_OFFSET;
+    }
+
+    // 逆时针为正
+    yaw_rate = -gyro_err;
+
+    // 软死区：保留小角速度连续性，避免硬阈值导致动态累计丢失
+    abs_yaw_rate = fabsf(yaw_rate);
+    if (abs_yaw_rate <= NOISE_FILTERDATA)
+    {
+        return;
+    }
+    yaw_rate = (yaw_rate > 0.0f ? 1.0f : -1.0f) * (abs_yaw_rate - NOISE_FILTERDATA);
+
+    if (yaw_rate < 0.0f)
+    {
+        locator->yaw += yaw_rate * GYRO_SCALE_FACTOR_Z;
+    }
+    else
+    {
+        locator->yaw += yaw_rate * GYRO_SCALE_FACTOR_F;
     }
 }
 
@@ -68,30 +88,55 @@ void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 //读入编码器的数值，与此时的姿态角计算新的空间坐标系中的坐标
 void Locator_Calculate(LocatorDataTypedef *locator)
 {
+    static float prev_yaw = ORIGINAL_ANGLE;  // 记录上次计算时的yaw
+
     float angleCal = locator->yaw + OFFSET_ANGLE;
     AngleNormal(&angleCal);
 
-    // 读出编码器的数值
+	// --- 计算本周期 yaw 变化量 ---
+	float dYaw = locator->yaw - prev_yaw;
+
+	// 处理跨越 ±180° 的边界跳变
+	if (dYaw > 180.0f)  dYaw -= 360.0f;
+	if (dYaw <= -180.0f) dYaw += 360.0f;
+
+	float dTheta = Angle2Rad(dYaw);
+	prev_yaw = locator->yaw;
+
+    // 读取编码器
     int encoder1 = TIM2_Encoder_Read();
     int encoder2 = TIM4_Encoder_Read();
-    
-    // 死区滤波：只有变化量超过阈值才处理
+
+    // 死区滤波
     if (abs(encoder1) > ENCODER_NOISE_THRESHOLD) {
-        locator->dis_p = (float)encoder1 * ENCODER_SCALE_FACTOR;
+        locator_debug.dis_p_raw = (float)encoder1 * ENCODER_SCALE_FACTOR_P;
     } else {
-        locator->dis_p = 0;  // 在死区内，认为没有移动
+        locator_debug.dis_p_raw = 0;
     }
-    
+
     if (abs(encoder2) > ENCODER_NOISE_THRESHOLD) {
-        locator->dis_q = -(float)encoder2 * ENCODER_SCALE_FACTOR;
+        locator_debug.dis_q_raw = -(float)encoder2 * ENCODER_SCALE_FACTOR_Q;
     } else {
-        locator->dis_q = 0;
+        locator_debug.dis_q_raw = 0;
     }
-    
-    // 坐标变换
-    locator->pos_x += locator->dis_p * arm_cos_f32(Angle2Rad(angleCal)) 
+
+    locator->dis_p = locator_debug.dis_p_raw + locator_debug.dis_q_raw * ENC_CROSS_P_FROM_Q;
+    locator->dis_q = locator_debug.dis_q_raw + locator_debug.dis_p_raw * ENC_CROSS_Q_FROM_P;
+
+    locator_debug.enc1_cnt = encoder1;
+    locator_debug.enc2_cnt = encoder2;
+
+    // --- 偏心补偿：消除码盘不在旋转中心带来的虚假位移 ---
+    // 推导见注释：码盘在 (0, -L) 处自转 dTheta，P/Q轴各引入 ±L*dθ/√2 的误差
+    float correction = LOCATOR_OFFSET_L * dTheta * INV_SQRT2 * ROTATION_COMP_GAIN;  // L * dθ / √2
+    locator->dis_p -= correction;
+    locator->dis_q += correction;
+    locator_debug.rotation_correction = correction;
+
+    // 坐标变换（与原来完全相同）
+    locator->pos_x += locator->dis_p * arm_cos_f32(Angle2Rad(angleCal))
                     - locator->dis_q * arm_sin_f32(Angle2Rad(angleCal));
-    locator->pos_y += locator->dis_p * arm_sin_f32(Angle2Rad(angleCal)) 
+    locator->pos_y += locator->dis_p * arm_sin_f32(Angle2Rad(angleCal))
                     + locator->dis_q * arm_cos_f32(Angle2Rad(angleCal));
 }
 
