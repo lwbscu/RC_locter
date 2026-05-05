@@ -15,6 +15,12 @@
 	#include "arm_const_structs.h"
 	#include <math.h>
 
+	static void System_Reset(void)
+	{
+		__set_FAULTMASK(1);
+		NVIC_SystemReset();
+	}
+
 	// 主函数
 	int main(void)
 	{
@@ -32,11 +38,9 @@
 
 		while (1)
 		{
-			if (locatorPoseResetflag == 1)
+			if (locatorResetflag == 1)
 			{
-				Locator_ResetPose(&locator);
-				locatorPoseResetflag = 0;
-				lidarPoseUpdateflag = 0;
+				System_Reset();
 			}
 			if (locatorCalflag == 1) // 读10次陀螺仪数据就跑一次（1ms/1次）
 			{
@@ -53,9 +57,13 @@
 				__enable_irq();
 				Locator_ApplyLidarPose(&locator, lidar_snapshot_x, lidar_snapshot_y, lidar_snapshot_yaw);
 			}
-			if (locatorSendflag == 1) // 50ms串口发送一次
+			if (locatorSendflag == 1)
 			{
-				Locator_USART_SendData(&locator); // 串口发送数据
+				Locator_USART_SendData(&locator);
+				locatorSendflag = 0;
+			}
+			if (locatorVofaSendflag == 1)
+			{
 				UsartPrintf(USART3, "%.3f,%.3f,%.3f,%.3f,%d,%d,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f\r\n",
 						   locator.pos_x,
 						   locator.pos_y,
@@ -70,7 +78,7 @@
 						   lidar_y,
 						   lidar_yaw);
 				
-				locatorSendflag = 0;
+				locatorVofaSendflag = 0;
 			}
 		}
 	}

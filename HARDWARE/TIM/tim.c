@@ -5,6 +5,7 @@
 #include "locator.h"
 
 uint8_t locatorSendflag = 0;
+uint8_t locatorVofaSendflag = 0;
 uint8_t locatorCalflag = 0;
 uint8_t locatorInitflag = 1;
 
@@ -58,9 +59,13 @@ void TIM3_IRQHandler(void)
 		{
 			Locator_Filter_ReadYaw(&locator);
 			count = (count + 1) % 1000;
-			if (!(count % SENDCOUNT))//发送时间标志控制
+			if (!(count % LOCATOR_USART1_SENDCOUNT))//发送时间标志控制
 			{
 				locatorSendflag = 1;
+			}
+			if (!(count % VOFA_SENDCOUNT))
+			{
+				locatorVofaSendflag = 1;
 			}
 			if (!(count % CALCOUNT))//计算时间标志控制
 			{

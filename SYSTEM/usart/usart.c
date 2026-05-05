@@ -8,7 +8,7 @@ uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
 uint8_t UART1_Use_DMA_Tx_Flag;
 
-uint8_t locatorPoseResetflag = 0;
+uint8_t locatorResetflag = 0;
 volatile uint8_t lidarPoseUpdateflag = 0;
 volatile float lidar_x = 0.0f;
 volatile float lidar_y = 0.0f;
@@ -109,7 +109,7 @@ static uint8_t USART1_ParsePacket(uint8_t data)
 		}
 		else if ((rx_buf[0] == 'C') && (rx_buf[2] == 0x01))
 		{
-			locatorPoseResetflag = 1;
+			locatorResetflag = 1;
 		}
 	}
 
@@ -298,7 +298,7 @@ void USART3_IRQHandler(void)
 		Res = USART_ReceiveData(USART3);
 		if((Res=='R') || (Res=='r'))
 		{
-			locatorPoseResetflag = 1;
+			locatorResetflag = 1;
 		}
 		USART_ClearFlag(USART3, USART_IT_RXNE);
 		USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);

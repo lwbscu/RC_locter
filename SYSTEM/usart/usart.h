@@ -10,7 +10,7 @@
 //USART1 DMA发送缓冲区
 extern uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
-extern uint8_t locatorPoseResetflag;
+extern uint8_t locatorResetflag;
 extern volatile uint8_t lidarPoseUpdateflag;
 extern volatile float lidar_x;
 extern volatile float lidar_y;
