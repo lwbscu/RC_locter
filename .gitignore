@@ -325,3 +325,7 @@ cmake-build-debug/CMakeFiles/locter.dir/DSP/src/SupportFunctions/arm_q15_to_q7.c
 cmake-build-debug/CMakeFiles/locter.dir/DSP/src/SupportFunctions/arm_q15_to_q31.c.obj
 cmake-build-debug/CMakeFiles/locter.dir/DSP/src/SupportFunctions/arm_q31_to_float.c.obj
 cmake-build-debug/Testing/Temporary/LastTest.log
+
+# Local Codex collaboration files
+AGENTS.md
+codex日志.md

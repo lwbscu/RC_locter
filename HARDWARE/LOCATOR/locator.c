@@ -17,6 +17,11 @@ static float Angle2Rad(float angle);
 
 LocatorDataTypedef locator = {0, 0, ORIGINAL_X, ORIGINAL_Y, ORIGINAL_ANGLE};
 LocatorDebugTypedef locator_debug = {0, 0, 0, 0, 0};
+static float locator_prev_yaw = ORIGINAL_ANGLE;
+static uint8_t lidar_pose_filter_ready = 0;
+static float lidar_filter_x = ORIGINAL_X;
+static float lidar_filter_y = ORIGINAL_Y;
+static float lidar_filter_yaw = ORIGINAL_ANGLE;
 
 float GYRO_OFFSET = 0;//陀螺仪偏移量
 
@@ -29,12 +34,99 @@ void Locator_Init(void)
     UASRT1_Init(1152000);     //串口初始化为1152000
     TIMER_TASK_TIM3_Init();  //100us读取一次陀螺仪数据,二者都需要减一后赋值
     while(locatorInitflag) {}//等待陀螺仪偏移量、窗口滤波器结构体完成初始化
+    Locator_ResetPose(&locator);
 }
 
 int max_lost=0;
 int min_lost=0;
 
+void Locator_ResetPose(LocatorDataTypedef *locator)
+{
+    locator->dis_p = 0.0f;
+    locator->dis_q = 0.0f;
+    locator->pos_x = ORIGINAL_X;
+    locator->pos_y = ORIGINAL_Y;
+    locator->yaw = ORIGINAL_ANGLE;
+    locator_prev_yaw = ORIGINAL_ANGLE;
+    lidar_pose_filter_ready = 0;
+    lidar_filter_x = ORIGINAL_X;
+    lidar_filter_y = ORIGINAL_Y;
+    lidar_filter_yaw = ORIGINAL_ANGLE;
+    max_lost = 0;
+    min_lost = 0;
+
+    TIM2_Encoder_Read();
+    TIM4_Encoder_Read();
+
+    locator_debug.enc1_cnt = 0;
+    locator_debug.enc2_cnt = 0;
+    locator_debug.dis_p_raw = 0.0f;
+    locator_debug.dis_q_raw = 0.0f;
+    locator_debug.rotation_correction = 0.0f;
+}
+
 //读出xv7011的数据，并进行滤波与积分
+void Locator_ApplyLidarPose(LocatorDataTypedef *locator, float x, float y, float yaw)
+{
+    float dx;
+    float dy;
+    float dyaw;
+
+    if ((x > LIDAR_POSE_VALID_LIMIT) || (x < -LIDAR_POSE_VALID_LIMIT) ||
+        (y > LIDAR_POSE_VALID_LIMIT) || (y < -LIDAR_POSE_VALID_LIMIT))
+    {
+        return;
+    }
+
+    AngleNormal(&yaw);
+
+    if (lidar_pose_filter_ready == 0)
+    {
+        lidar_filter_x = x;
+        lidar_filter_y = y;
+        lidar_filter_yaw = yaw;
+        lidar_pose_filter_ready = 1;
+    }
+    else
+    {
+        dx = x - lidar_filter_x;
+        dy = y - lidar_filter_y;
+        dyaw = yaw - lidar_filter_yaw;
+        AngleNormal(&dyaw);
+
+        if ((fabsf(dx) > LIDAR_POSE_SNAP_DISTANCE) || (fabsf(dy) > LIDAR_POSE_SNAP_DISTANCE))
+        {
+            lidar_filter_x = x;
+            lidar_filter_y = y;
+        }
+        else
+        {
+            lidar_filter_x += LIDAR_POSE_FILTER_ALPHA * dx;
+            lidar_filter_y += LIDAR_POSE_FILTER_ALPHA * dy;
+        }
+
+        if (fabsf(dyaw) > LIDAR_YAW_SNAP_DEG)
+        {
+            lidar_filter_yaw = yaw;
+        }
+        else
+        {
+            lidar_filter_yaw += LIDAR_YAW_FILTER_ALPHA * dyaw;
+        }
+        AngleNormal(&lidar_filter_yaw);
+    }
+
+    locator->pos_x = lidar_filter_x;
+    locator->pos_y = lidar_filter_y;
+    locator->yaw = lidar_filter_yaw;
+    locator->dis_p = 0.0f;
+    locator->dis_q = 0.0f;
+    locator_prev_yaw = locator->yaw;
+    locator_debug.dis_p_raw = 0.0f;
+    locator_debug.dis_q_raw = 0.0f;
+    locator_debug.rotation_correction = 0.0f;
+}
+
 void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 {
     int32_t gyro;//原始数据
@@ -88,20 +180,18 @@ void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 //读入编码器的数值，与此时的姿态角计算新的空间坐标系中的坐标
 void Locator_Calculate(LocatorDataTypedef *locator)
 {
-    static float prev_yaw = ORIGINAL_ANGLE;  // 记录上次计算时的yaw
-
     float angleCal = locator->yaw + OFFSET_ANGLE;
     AngleNormal(&angleCal);
 
 	// --- 计算本周期 yaw 变化量 ---
-	float dYaw = locator->yaw - prev_yaw;
+	float dYaw = locator->yaw - locator_prev_yaw;
 
 	// 处理跨越 ±180° 的边界跳变
 	if (dYaw > 180.0f)  dYaw -= 360.0f;
 	if (dYaw <= -180.0f) dYaw += 360.0f;
 
 	float dTheta = Angle2Rad(dYaw);
-	prev_yaw = locator->yaw;
+	locator_prev_yaw = locator->yaw;
 
     // 读取编码器
     int encoder1 = TIM2_Encoder_Read();

@@ -8,7 +8,13 @@ uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
 uint8_t UART1_Use_DMA_Tx_Flag;
 
-uint8_t locatorResetflag = 0;
+uint8_t locatorPoseResetflag = 0;
+volatile uint8_t lidarPoseUpdateflag = 0;
+volatile float lidar_x = 0.0f;
+volatile float lidar_y = 0.0f;
+volatile float lidar_yaw = 0.0f;
+
+static uint8_t USART1_ParsePacket(uint8_t data);
 //加入以下代码,支持printf函数,而不需要选择use MicroLIB
 //usart1用于给分控传定位数据；usart3用于给vofa传调试数据
 #if 1
@@ -36,6 +42,81 @@ void UsartPrintf(USART_TypeDef *USARTx, char *fmt,...)
 }
 
 #endif
+
+static uint8_t USART1_ParsePacket(uint8_t data)
+{
+	static uint8_t rx_buf[15];
+	static uint8_t rx_index = 0;
+	static uint8_t rx_len = 0;
+	uint8_t i;
+	uint8_t sum = 0;
+	float x;
+	float y;
+	float yaw;
+
+	if (rx_index == 0)
+	{
+		if ((data == 'P') || (data == 'C'))
+		{
+			rx_buf[rx_index++] = data;
+			return 1;
+		}
+		return 0;
+	}
+
+	if (rx_index == 1)
+	{
+		if (((rx_buf[0] == 'P') && (data == 'G')) ||
+			((rx_buf[0] == 'C') && (data == 'M')))
+		{
+			rx_buf[rx_index++] = data;
+			rx_len = (rx_buf[0] == 'P') ? 15 : 4;
+		}
+		else
+		{
+			rx_index = ((data == 'P') || (data == 'C')) ? 1 : 0;
+			rx_len = 0;
+			if (rx_index == 1)
+			{
+				rx_buf[0] = data;
+			}
+		}
+		return 1;
+	}
+
+	rx_buf[rx_index++] = data;
+	if (rx_index < rx_len)
+	{
+		return 1;
+	}
+
+	for (i = 0; i < (rx_len - 1); i++)
+	{
+		sum += rx_buf[i];
+	}
+
+	if (sum == rx_buf[rx_len - 1])
+	{
+		if (rx_buf[0] == 'P')
+		{
+			memcpy(&x, &rx_buf[2], sizeof(float));
+			memcpy(&y, &rx_buf[6], sizeof(float));
+			memcpy(&yaw, &rx_buf[10], sizeof(float));
+			lidar_x = x;
+			lidar_y = y;
+			lidar_yaw = yaw;
+			lidarPoseUpdateflag = 1;
+		}
+		else if ((rx_buf[0] == 'C') && (rx_buf[2] == 0x01))
+		{
+			locatorPoseResetflag = 1;
+		}
+	}
+
+	rx_index = 0;
+	rx_len = 0;
+	return 1;
+}
 
 void UASRT1_Init(u32 bound)
 {
@@ -165,6 +246,7 @@ void USART3_Init(u32 bound)
 	USART_Cmd(USART3, ENABLE);
 
 	USART_ClearFlag(USART3, USART_FLAG_TC);
+	USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);
 
 	// Usart3 NVIC 配置
 	NVIC_InitStructure.NVIC_IRQChannel = USART3_IRQn;		  //串口3中断通道
@@ -176,7 +258,7 @@ void USART3_Init(u32 bound)
 
 void USART1_IRQHandler(void) //串口1中断服务程序
 {
-	u8 Res = Res;
+	u8 Res = 0;
 #if SYSTEM_SUPPORT_OS //使用UCOS操作系统
 	OSIntEnter();
 #endif
@@ -192,11 +274,7 @@ void USART1_IRQHandler(void) //串口1中断服务程序
 		if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
 		{
 			Res = USART_ReceiveData(USART1);
-			if(Res=='A')
-			{
-			__set_FAULTMASK(1); //关闭所有中断
-			NVIC_SystemReset(); //进行软件复位
-			}
+			USART1_ParsePacket(Res);
 		
 			USART_ClearFlag(USART1, USART_IT_RXNE);
 			USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
@@ -205,6 +283,28 @@ void USART1_IRQHandler(void) //串口1中断服务程序
 	}
 #if SYSTEM_SUPPORT_OS
 	OSIntExit(); //退出中断
+#endif
+}
+
+
+void USART3_IRQHandler(void)
+{
+	u8 Res = 0;
+#if SYSTEM_SUPPORT_OS
+	OSIntEnter();
+#endif
+	if (USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)
+	{
+		Res = USART_ReceiveData(USART3);
+		if((Res=='R') || (Res=='r'))
+		{
+			locatorPoseResetflag = 1;
+		}
+		USART_ClearFlag(USART3, USART_IT_RXNE);
+		USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);
+	}
+#if SYSTEM_SUPPORT_OS
+	OSIntExit();
 #endif
 }
 

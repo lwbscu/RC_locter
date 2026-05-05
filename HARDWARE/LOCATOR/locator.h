@@ -50,6 +50,14 @@
 // 旋转偏心补偿增益：默认1.0；若原地旋转出现明显平移漂移，可微调
 #define ROTATION_COMP_GAIN 1.0f
 
+// Lidar absolute pose correction. Small changes are filtered to suppress jitter;
+// larger changes are snapped so the high-precision pose does not lag.
+#define LIDAR_POSE_FILTER_ALPHA 0.35f
+#define LIDAR_YAW_FILTER_ALPHA 0.35f
+#define LIDAR_POSE_SNAP_DISTANCE 1.0f
+#define LIDAR_YAW_SNAP_DEG 1.0f
+#define LIDAR_POSE_VALID_LIMIT 100000.0f
+
 typedef struct
 {
    float dis_p; // 定位仪坐标系中的距离
@@ -76,6 +84,8 @@ extern int max_lost;
 extern int min_lost;
 
 void Locator_Init(void);
+void Locator_ResetPose(LocatorDataTypedef *locator);
+void Locator_ApplyLidarPose(LocatorDataTypedef *locator, float x, float y, float yaw);
 void Locator_Filter_ReadYaw(LocatorDataTypedef *locator);
 void Locator_Calculate(LocatorDataTypedef *locator);
 void Locator_USART_SendData(LocatorDataTypedef *locator);
