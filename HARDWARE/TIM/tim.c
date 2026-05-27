@@ -59,11 +59,11 @@ void TIM3_IRQHandler(void)
 		{
 			Locator_Filter_ReadYaw(&locator);
 			count = (count + 1) % 1000;
-			if (!(count % LOCATOR_USART1_SENDCOUNT))//发送时间标志控制
+			if (!(count % LOCATOR_USART1_SENDCOUNT))
 			{
 				locatorSendflag = 1;
 			}
-			if (!(count % VOFA_SENDCOUNT))
+			if (!(count % LOCATOR_VOFA_SENDCOUNT))
 			{
 				locatorVofaSendflag = 1;
 			}

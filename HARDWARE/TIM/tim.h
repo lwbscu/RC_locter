@@ -4,7 +4,6 @@
 #include "sys.h"
 
 #define LOCATOR_USART1_SENDCOUNT 20  // USART1 PG packet period: 2ms, 500Hz
-#define VOFA_SENDCOUNT 500           // USART3 VOFA print period: 50ms, 20Hz
 #define CALCOUNT 20                  // Locator calculation period: 2ms, 500Hz
 #define INITCOUNT 15000 //计算传感器的偏移量所取的次数
 

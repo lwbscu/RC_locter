@@ -64,19 +64,19 @@
 			}
 			if (locatorVofaSendflag == 1)
 			{
-				UsartPrintf(USART3, "%.3f,%.3f,%.3f,%.3f,%d,%d,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f\r\n",
+				UsartPrintf(USART3, "%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.6f,%.6f,%.6f\r\n",
 						   locator.pos_x,
 						   locator.pos_y,
 						   locator.yaw,
-						   atan2f(locator.pos_y, locator.pos_x) * 57.2957795f,
-						   locator_debug.enc1_cnt,
-						   locator_debug.enc2_cnt,
-						   locator.dis_p,
-						   locator.dis_q,
-						   locator_debug.rotation_correction,
+						   locator_calib.pos_x,
+						   locator_calib.pos_y,
+						   locator_calib.pos_yaw,
 						   lidar_x,
 						   lidar_y,
-						   lidar_yaw);
+						   lidar_yaw,
+						   locator_calib.calib_kx,
+						   locator_calib.calib_ky,
+						   locator_calib.calib_kyaw);
 				
 				locatorVofaSendflag = 0;
 			}
