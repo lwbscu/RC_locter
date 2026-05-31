@@ -3,15 +3,15 @@
 
 #include "sys.h"
 
-//æœ€å¤§çª—å£é•¿åº¦
+//×î´ó´°¿Ú³¤¶È
 #define WINDOW_SIZE 50
 
-//æ»‘åŠ¨çª—å£æ»¤æ³¢å™¨
+//»¬¶¯´°¿ÚÂË²¨Æ÷
 typedef struct
 {
-    uint8_t len;              //çª—å£å®½åº¦
-    uint8_t index;            //å½“å‰æŒ‡é’ˆ
-    int32_t sum;              //çª—å£å†…æ‰€æœ‰æ•°å€¼çš„å’Œ
+    uint8_t len;              //´°¿Ú¿í¶È
+    uint8_t index;            //µ±Ç°Ö¸Õë
+    int32_t sum;              //´°¿ÚÄÚËùÓĞÊıÖµµÄºÍ
     int32_t buf[WINDOW_SIZE]; 
 } WindowFilterStruct;
 

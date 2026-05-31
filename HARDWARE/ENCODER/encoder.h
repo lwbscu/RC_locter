@@ -2,7 +2,7 @@
 #define __ENCODER_H
 #include "sys.h"
 
-//æ˜¯å¦å¯ç”¨å®šæ—¶å™¨çš„ä¸­æ–­ï¼Œ1/0 Y/N
+//ÊÇ·ñÆôÓÃ¶¨Ê±Æ÷µÄÖĞ¶Ï£¬1/0 Y/N
 #define ENCODER_TIMER_IT_ENABLE 0
 
 void Encoder_Init_TIM2(void);

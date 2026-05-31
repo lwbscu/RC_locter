@@ -4,10 +4,10 @@
 //#include "stm32f4xx_conf.h"
 #include "sys.h" 
 
-//USART1 DMA鍙戦�佺殑闀垮害
+//USART1 DMA发送的长度
 #define USART1_DMA_SEND_LEN     15
 
-//USART1 DMA鍙戦�佺紦鍐插尯
+//USART1 DMA发送缓冲区
 extern uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
 extern uint8_t locatorResetflag;

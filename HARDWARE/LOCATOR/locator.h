@@ -6,25 +6,27 @@
 #define PI 3.14159265358979f
 #define INV_SQRT2 0.70710678f
 
-// å®šä½ä»ªè½®å­ç›´å¾„
+// ¶¨Î»ÒÇÂÖ×ÓÖ±¾¶
 #define LOCATOR_D 47.3f
 
-// å®šä½ä»ªåæ ‡ç³»åœ¨æœºå™¨äººåæ ‡ç³»ä¸­çš„ä½ç½®ä¸è§’åº¦
+// ¶¨Î»ÒÇ×ø±êÏµÔÚ»úÆ÷ÈË×ø±êÏµÖĞµÄÎ»ÖÃÓë½Ç¶È
 // #define OFFSET_X     0
 // #define OFFSET_Y     0
-#define OFFSET_DIS 0 // å®šä½ä»ªåŸç‚¹çš„è·æœºå™¨äººåæ ‡ç³»åŸç‚¹çš„è·ç¦»ï¼Œå½“å‰ç‰ˆæœ¬æœªä½¿ç”¨
+#define OFFSET_DIS 0 // ¶¨Î»ÒÇÔ­µãµÄ¾à»úÆ÷ÈË×ø±êÏµÔ­µãµÄ¾àÀë£¬µ±Ç°°æ±¾Î´Ê¹ÓÃ
 #define OFFSET_ANGLE 225
-#define LOCATOR_OFFSET_L 268.16f // ç ç›˜è½®å»¶é•¿çº¿äº¤ç‚¹åˆ°åº•ç›˜ä¸­å¿ƒçš„è·ç¦»ï¼ˆå•ä½ï¼šmmï¼‰ï¼Œäº¤ç‚¹åœ¨è½¦ä¸­å¿ƒåæ–¹ä¸ºæ­£
+#define LOCATOR_OFFSET_L 268.16f // ÂëÅÌÂÖÑÓ³¤Ïß½»µãµ½µ×ÅÌÖĞĞÄµÄ¾àÀë£¨µ¥Î»£ºmm£©£¬½»µãÔÚ³µÖĞĞÄºó·½ÎªÕı
 
-// æœºå™¨äººçš„åˆå§‹ä½ç½®ä¸å§¿æ€
+// »úÆ÷ÈËµÄ³õÊ¼Î»ÖÃÓë×ËÌ¬
 #define ORIGINAL_X 0
 #define ORIGINAL_Y 0
 #define ORIGINAL_ANGLE 0
 
 // Manual correction factors learned from lidar-assisted online calibration.
-#define LOCATOR_POS_X_CORR -1.102f
-#define LOCATOR_POS_Y_CORR -1.068f
-#define LOCATOR_YAW_CORR   0.995f
+#define LOCATOR_POS_X_CORR -1.035f
+#define LOCATOR_POS_Y_CORR -1.0366f
+#define LOCATOR_YAW_CORR_CCW 1.0f
+#define LOCATOR_YAW_CORR_CW  1.0f
+#define LOCATOR_YAW_CORR     1.0f
 
 // VOFA print period selection. Use 50 for normal debug, or 2 for short high-rate capture.
 // USART3 is 115200 bps, so 2ms ASCII printing can block the main loop if used for too long.
@@ -36,10 +38,10 @@
 #else
 #error "LOCATOR_VOFA_PRINT_PERIOD_MS must be 2 or 50"
 #endif
-// è½¯æ­»åŒºé˜ˆå€¼ï¼šå•ä½åŒæ»¤æ³¢åçš„é™€èºåŸå§‹é‡ï¼Œç§¯åˆ†å‰å…ˆå‡å»è¯¥é˜ˆå€¼
+// ÈíËÀÇøãĞÖµ£ºµ¥Î»Í¬ÂË²¨ºóµÄÍÓÂİÔ­Ê¼Á¿£¬»ı·ÖÇ°ÏÈ¼õÈ¥¸ÃãĞÖµ
 #define NOISE_FILTERDATA 6000
 
-// åœ¨çº¿åç½®æ…¢é€Ÿæ›´æ–°å‚æ•°ï¼šä»…åœ¨æ¥è¿‘é™æ­¢è§’é€Ÿåº¦æ—¶æ›´æ–°ï¼ŒæŠ‘åˆ¶ä¸Šç”µåä¸é•¿æ—¶é—´è¿è¡Œæ¼‚ç§»
+// ÔÚÏßÆ«ÖÃÂıËÙ¸üĞÂ²ÎÊı£º½öÔÚ½Ó½ü¾²Ö¹½ÇËÙ¶ÈÊ±¸üĞÂ£¬ÒÖÖÆÉÏµçºóÓë³¤Ê±¼äÔËĞĞÆ¯ÒÆ
 // Still lock: while stationary, learn gyro bias but do not integrate yaw or odometry.
 #define LOCATOR_STILL_ENC_MAX          0
 #define LOCATOR_STILL_ENTER_TICKS      30
@@ -52,27 +54,27 @@
 #define GYRO_BIAS_UPDATE_GATE LOCATOR_STILL_GYRO_BIAS_GATE
 #define GYRO_BIAS_ADAPT_ALPHA LOCATOR_STILL_BIAS_ALPHA
 
-// é™€èºä»ªæ•°æ®æ ‡åº¦å› å­æ³¨æ„è¿™é‡Œçš„å€¼è¦è·Ÿå®šæ—¶å™¨é¢‘ç‡æŒ‚é’©(é»˜è®¤å€¼æ˜¯0.1msè¯»ä¸€æ¬¡æ•°æ®çš„ç§¯åˆ†æ ‡åº¦)
-// åŒ…å«äº†äºŒè¿›åˆ¶æ•°æ®å‘å¸¸ç”¨å•ä½çš„å˜æ¢ã€ç§¯åˆ†æ•ˆæœï¼Œæœ€ç»ˆæ•°æ®å•ä½è½¬æ¢æˆÂ°
+// ÍÓÂİÒÇÊı¾İ±ê¶ÈÒò×Ó×¢ÒâÕâÀïµÄÖµÒª¸ú¶¨Ê±Æ÷ÆµÂÊ¹Ò¹³(Ä¬ÈÏÖµÊÇ0.1ms¶ÁÒ»´ÎÊı¾İµÄ»ı·Ö±ê¶È)
+// °üº¬ÁË¶ş½øÖÆÊı¾İÏò³£ÓÃµ¥Î»µÄ±ä»»¡¢»ı·ÖĞ§¹û£¬×îÖÕÊı¾İµ¥Î»×ª»»³É¡ã
 // #define GYRO_SCALE_FACTOR_Z 0.00000000558771500f
 // #define GYRO_SCALE_FACTOR_F 0.00000000558710100f
-#define GYRO_SCALE_FACTOR_Z 5.66171619e-9f
-#define GYRO_SCALE_FACTOR_F 5.58902701e-9f
+#define GYRO_SCALE_FACTOR_Z 1.42230466e-9f
+#define GYRO_SCALE_FACTOR_F 1.42176988e-9f
 // 0.000000005599447429f
 // 0.000000005599758509f
 
-// ç¼–ç å™¨çš„æ ‡åº¦å› å­ï¼ˆå•ä½ï¼šmm/countï¼‰
-// ç†è®ºå€¼ï¼šPI*LOCATOR_D/16384(ä¸€åœˆè¿”å›è„‰å†²ä¸º16384)
+// ±àÂëÆ÷µÄ±ê¶ÈÒò×Ó£¨µ¥Î»£ºmm/count£©
+// ÀíÂÛÖµ£ºPI*LOCATOR_D/16384(Ò»È¦·µ»ØÂö³åÎª16384)
 #define ENCODER_SCALE_FACTOR_P 0.00771069429f
 #define ENCODER_SCALE_FACTOR_Q 0.00771069429f
 
-// äº¤å‰è€¦åˆè¡¥å¿ï¼šç”¨äºä¿®æ­£45åº¦å®‰è£…è§’è¯¯å·®å’Œæœºæ¢°ä¸å¯¹ç§°
+// ½»²æñîºÏ²¹³¥£ºÓÃÓÚĞŞÕı45¶È°²×°½ÇÎó²îºÍ»úĞµ²»¶Ô³Æ
 // dis_p_corr = dis_p_raw + dis_q_raw * ENC_CROSS_P_FROM_Q
 // dis_q_corr = dis_q_raw + dis_p_raw * ENC_CROSS_Q_FROM_P
 #define ENC_CROSS_P_FROM_Q 0.0f
 #define ENC_CROSS_Q_FROM_P 0.0f
 
-// æ—‹è½¬åå¿ƒè¡¥å¿å¢ç›Šï¼šé»˜è®¤1.0ï¼›è‹¥åŸåœ°æ—‹è½¬å‡ºç°æ˜æ˜¾å¹³ç§»æ¼‚ç§»ï¼Œå¯å¾®è°ƒ
+// Ğı×ªÆ«ĞÄ²¹³¥ÔöÒæ£ºÄ¬ÈÏ1.0£»ÈôÔ­µØĞı×ª³öÏÖÃ÷ÏÔÆ½ÒÆÆ¯ÒÆ£¬¿ÉÎ¢µ÷
 #define ROTATION_COMP_GAIN 0.100f
 
 // Lidar absolute pose correction. Small changes are filtered to suppress jitter;
@@ -85,11 +87,11 @@
 
 // Mixed output smoothing. Odometry keeps high-rate continuity; lidar only corrects
 // accumulated absolute error slowly, with a deadband to avoid PID jitter near target.
-#define MIX_POSE_CORR_ALPHA 0.20f
+#define MIX_POSE_CORR_ALPHA 0.45f
 #define MIX_YAW_CORR_ALPHA 0.20f
-#define MIX_POSE_CORR_DEADBAND 0.50f
+#define MIX_POSE_CORR_DEADBAND 0.15f
 #define MIX_YAW_CORR_DEADBAND 0.08f
-#define MIX_POSE_CORR_MAX_STEP 2.0f
+#define MIX_POSE_CORR_MAX_STEP 4.0f
 #define MIX_YAW_CORR_MAX_STEP 0.25f
 #define MIX_POSE_SNAP_DISTANCE 20.0f
 #define MIX_YAW_SNAP_DEG 2.0f
@@ -107,11 +109,11 @@
 
 typedef struct
 {
-   float dis_p; // å®šä½ä»ªåæ ‡ç³»ä¸­çš„è·ç¦»
+   float dis_p; // ¶¨Î»ÒÇ×ø±êÏµÖĞµÄ¾àÀë
    float dis_q;
-   float pos_x; // ç©ºé—´åæ ‡ç³»ä¸­çš„è·ç¦»
+   float pos_x; // ¿Õ¼ä×ø±êÏµÖĞµÄ¾àÀë
    float pos_y;
-   float yaw; // å®šä½ä»ªåæ ‡ç³»ä¸ç©ºé—´åæ ‡ç³»çš„å¤¹è§’ï¼Œé€†æ—¶é’ˆä¸ºæ­£
+   float yaw; // ¶¨Î»ÒÇ×ø±êÏµÓë¿Õ¼ä×ø±êÏµµÄ¼Ğ½Ç£¬ÄæÊ±ÕëÎªÕı
 } LocatorDataTypedef;
 
 typedef struct

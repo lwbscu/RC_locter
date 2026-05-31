@@ -28,32 +28,32 @@ static void XV7011_WriteReg(uint8_t reg, uint8_t data);
 static uint8_t XV7011_ReadREG(uint8_t reg);
 static void XV7011_ReadBytes(uint8_t reg, uint8_t length, uint8_t *data);
 
-// XV7011åˆå§‹åŒ–å‡½æ•°
+// XV7011³õÊ¼»¯º¯Êı
 void XV7011_Init(void)
 {
-	//XV7011 CS GPIOåˆå§‹åŒ–
+	//XV7011 CS GPIO³õÊ¼»¯
 	GPIO_InitTypeDef GPIO_InitStructure;
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_4;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_OUT;
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP; //æ¨æŒ½è¾“å‡º
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP; //ÍÆÍìÊä³ö
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz;
 	GPIO_Init(GPIOA, &GPIO_InitStructure);
 	GPIO_SetBits(GPIOA, GPIO_Pin_4);//CS_XV7011_OFF()
 
-	//SPIåˆå§‹åŒ–
+	//SPI³õÊ¼»¯
 	Init_SPI1();
 
-	//xv7011å¯„å­˜å™¨é…ç½®å·¥ä½œæ¨¡å¼
+	//xv7011¼Ä´æÆ÷ÅäÖÃ¹¤×÷Ä£Ê½
 	XV7011_Delay_ms(1);
-	XV7011_SPI_RW(GYRO_SW_RST); //é‡å¯
+	XV7011_SPI_RW(GYRO_SW_RST); //ÖØÆô
 	XV7011_Delay_ms(10);
 
-	XV7011_WriteReg(GYRO_IF_CTL, 0);	     //å¼€å¯spi  å…³é—­iic
-	XV7011_WriteReg(GYRO_DSP_CTL2, 0X01);    //ä½é€šæ»¤æ³¢  2ND ORDER(ä¸å¤šä¸ªXV7011è¯»æ•°æ®æ—¶çš„æ—¶åºæœ‰å…³) 35HZ
-	XV7011_WriteReg(GYRO_DSP_CTL3, 0X01);    //ä¸å¼€å¯0é€Ÿç‡æ ¡å‡† FS/2
-	//XV7011_WriteReg(GYRO_DSP_CTL3,0X41);   //å¼€å¯0é€Ÿç‡æ ¡å‡† FS/2
-	XV7011_WriteReg(GYRO_OUT_CTL1, 0X05);    //24bit   æŒç»­è¾“å‡º
+	XV7011_WriteReg(GYRO_IF_CTL, 0);	     //¿ªÆôspi  ¹Ø±Õiic
+	XV7011_WriteReg(GYRO_DSP_CTL2, 0X01);    //µÍÍ¨ÂË²¨  2ND ORDER(Óë¶à¸öXV7011¶ÁÊı¾İÊ±µÄÊ±ĞòÓĞ¹Ø) 35HZ
+	XV7011_WriteReg(GYRO_DSP_CTL3, 0X01);    //²»¿ªÆô0ËÙÂÊĞ£×¼ FS/2
+	//XV7011_WriteReg(GYRO_DSP_CTL3,0X41);   //¿ªÆô0ËÙÂÊĞ£×¼ FS/2
+	XV7011_WriteReg(GYRO_OUT_CTL1, 0X05);    //24bit   ³ÖĞøÊä³ö
 	XV7011_SPI_RW(GYRO_SLP_OUT);
 	//XV7011_SPI_RW(GYRO_AUTO_C);
 
@@ -61,7 +61,7 @@ void XV7011_Init(void)
 }
 
 
-//å‘åœ°å€ä¸ºregçš„å¯„å­˜å™¨ä¸­å†™å…¥data
+//ÏòµØÖ·ÎªregµÄ¼Ä´æÆ÷ÖĞĞ´Èëdata
 static void XV7011_WriteReg(uint8_t reg, uint8_t data)
 {
 	CS_XV7011_ON();
@@ -70,23 +70,23 @@ static void XV7011_WriteReg(uint8_t reg, uint8_t data)
 	CS_XV7011_OFF();
 }
 
-//è¯»å‡ºåœ°å€ä¸ºregçš„å¯„å­˜å™¨ä¸­çš„æ•°æ®
+//¶Á³öµØÖ·ÎªregµÄ¼Ä´æÆ÷ÖĞµÄÊı¾İ
 static uint8_t XV7011_ReadREG(uint8_t reg)
 {
 	uint8_t regData;
 	CS_XV7011_ON();
-	XV7011_SPI_RW(reg | 0x80);//å°†é¦–ä½ç½®ä¸º1
-	regData = XV7011_SPI_RW(0xff);//è¯»æ•°æ®çš„æ—¶å€™MOSIä¸Šçš„æ•°æ®æ— å½±å“
+	XV7011_SPI_RW(reg | 0x80);//½«Ê×Î»ÖÃÎª1
+	regData = XV7011_SPI_RW(0xff);//¶ÁÊı¾İµÄÊ±ºòMOSIÉÏµÄÊı¾İÎŞÓ°Ïì
 	CS_XV7011_OFF();
 	return regData;
 }
 
-//ä»vx7011ä¸­è¿ç»­è¯»å‡ºå¤šå­—èŠ‚çš„æ•°æ®
+//´Óvx7011ÖĞÁ¬Ğø¶Á³ö¶à×Ö½ÚµÄÊı¾İ
 static void XV7011_ReadBytes(uint8_t reg, uint8_t length, uint8_t *data)
 {
 	CS_XV7011_ON();
 	uint8_t count = 0;
-	XV7011_SPI_RW(reg | 0x80);//å°†é¦–ä½ç½®ä¸º1
+	XV7011_SPI_RW(reg | 0x80);//½«Ê×Î»ÖÃÎª1
 	for (count = 0; count < length; count++)
 	{
 		data[count] = XV7011_SPI_RW(0xff);
@@ -94,7 +94,7 @@ static void XV7011_ReadBytes(uint8_t reg, uint8_t length, uint8_t *data)
 	CS_XV7011_OFF();
 }
 
-//ä»xv7011ä¸­è¯»å‡º24bitçš„è§’é€Ÿåº¦å€¼
+//´Óxv7011ÖĞ¶Á³ö24bitµÄ½ÇËÙ¶ÈÖµ
 void XV7011_ReadData32(int32_t *data)
 {
 	static int16_t temp;
@@ -105,7 +105,7 @@ void XV7011_ReadData32(int32_t *data)
 	*data = (int32_t)((temp << 8) | buffer[2]);
 }
 
-//ä»xv7011ä¸­è¯»å‡º16bitçš„è§’é€Ÿåº¦å€¼
+//´Óxv7011ÖĞ¶Á³ö16bitµÄ½ÇËÙ¶ÈÖµ
 void XV7011_ReadData16(int16_t *data)
 {
 	uint8_t buffer[2];

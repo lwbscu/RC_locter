@@ -7,7 +7,7 @@
 #include "tim.h"
 #include "filter.h"
 #define ENCODER_NOISE_THRESHOLD 1
-//æ	•°æ®æ ¼å¼å˜æ¢ä½¿ç”¨åˆ°çš„å®šä¹‰
+//Êý¾Ý¸ñÊ½±ä»»Ê¹ÓÃµ½µÄ¶¨Òå
 #define BYTE0(dwTemp)       ( *( (char *)(&dwTemp) + 0) )
 #define BYTE1(dwTemp)       ( *( (char *)(&dwTemp) + 1) )
 #define BYTE2(dwTemp)       ( *( (char *)(&dwTemp) + 2) )
@@ -32,6 +32,7 @@ static float calib_odom_x = ORIGINAL_X;
 static float calib_odom_y = ORIGINAL_Y;
 static float calib_odom_yaw = ORIGINAL_ANGLE;
 static float calib_odom_prev_yaw = ORIGINAL_ANGLE;
+static float calib_lidar_yaw_unwrapped = ORIGINAL_ANGLE;
 static uint8_t calib_window_ready = 0;
 static float calib_pos_base_odom_x = ORIGINAL_X;
 static float calib_pos_base_odom_y = ORIGINAL_Y;
@@ -73,17 +74,17 @@ static float Locator_SmoothCorrection(float error, float deadband, float alpha, 
     return correction;
 }
 
-float GYRO_OFFSET = 0;//é™€èžºä»ªåç§»é‡
+float GYRO_OFFSET = 0;//ÍÓÂÝÒÇÆ«ÒÆÁ¿
 
-//å®šä½ä»ªçš„åˆå§‹åŒ–ï¼ŒåŒ…æ‹¬ç¼–ç å™¨ã€vx7011ã€USART1ã€TIM3ã€çª—å£æ»¤æ³¢å™¨ç»“æž„ä½“çš„åˆå§‹åŒ–
+//¶¨Î»ÒÇµÄ³õÊ¼»¯£¬°üÀ¨±àÂëÆ÷¡¢vx7011¡¢USART1¡¢TIM3¡¢´°¿ÚÂË²¨Æ÷½á¹¹ÌåµÄ³õÊ¼»¯
 void Locator_Init(void)
 {
-    Encoder_Init_TIM2();	 //ç¼–ç å™¨1åˆå§‹åŒ–
-	Encoder_Init_TIM4();	 //ç¼–ç å™¨2åˆå§‹åŒ–
+    Encoder_Init_TIM2();	 //±àÂëÆ÷1³õÊ¼»¯
+	Encoder_Init_TIM4();	 //±àÂëÆ÷2³õÊ¼»¯
     XV7011_Init();
-    UASRT1_Init(1152000);     //ä¸²å£åˆå§‹åŒ–ä¸º1152000
-    TIMER_TASK_TIM3_Init();  //100usè¯»å–ä¸€æ¬¡é™€èžºä»ªæ•°æ®,äºŒè€…éƒ½éœ€è¦å‡ä¸€åŽèµ‹å€¼
-    while(locatorInitflag) {}//ç­‰å¾…é™€èžºä»ªåç§»é‡ã€çª—å£æ»¤æ³¢å™¨ç»“æž„ä½“å®Œæˆåˆå§‹åŒ–
+    UASRT1_Init(1152000);     //´®¿Ú³õÊ¼»¯Îª1152000
+    TIMER_TASK_TIM3_Init();  //100us¶ÁÈ¡Ò»´ÎÍÓÂÝÒÇÊý¾Ý,¶þÕß¶¼ÐèÒª¼õÒ»ºó¸³Öµ
+    while(locatorInitflag) {}//µÈ´ýÍÓÂÝÒÇÆ«ÒÆÁ¿¡¢´°¿ÚÂË²¨Æ÷½á¹¹ÌåÍê³É³õÊ¼»¯
     Locator_ResetPose(&locator);
 }
 
@@ -123,7 +124,7 @@ void Locator_ResetPose(LocatorDataTypedef *locator)
     Locator_ResetAutoCalibState();
 }
 
-//è¯»å‡ºxv7011çš„æ•°æ®ï¼Œå¹¶è¿›è¡Œæ»¤æ³¢ä¸Žç§¯åˆ†
+//¶Á³öxv7011µÄÊý¾Ý£¬²¢½øÐÐÂË²¨Óë»ý·Ö
 static void Locator_ResetAutoCalibState(void)
 {
     locator_calib.pos_x = ORIGINAL_X;
@@ -137,6 +138,7 @@ static void Locator_ResetAutoCalibState(void)
     calib_odom_y = ORIGINAL_Y;
     calib_odom_yaw = ORIGINAL_ANGLE;
     calib_odom_prev_yaw = ORIGINAL_ANGLE;
+    calib_lidar_yaw_unwrapped = ORIGINAL_ANGLE;
     calib_window_ready = 0;
 
     calib_pos_base_odom_x = ORIGINAL_X;
@@ -236,7 +238,8 @@ static void Locator_UpdateAutoCalib(float lidar_x_filt, float lidar_y_filt, floa
         calib_pos_base_lidar_x = lidar_x_filt;
         calib_pos_base_lidar_y = lidar_y_filt;
         calib_yaw_base_odom = calib_odom_yaw;
-        calib_yaw_base_lidar = lidar_yaw_filt;
+        calib_lidar_yaw_unwrapped = lidar_yaw_filt;
+        calib_yaw_base_lidar = calib_lidar_yaw_unwrapped;
         calib_last_lidar_x = lidar_x_filt;
         calib_last_lidar_y = lidar_y_filt;
         calib_last_lidar_yaw = lidar_yaw_filt;
@@ -257,13 +260,15 @@ static void Locator_UpdateAutoCalib(float lidar_x_filt, float lidar_y_filt, floa
         calib_pos_base_lidar_x = lidar_x_filt;
         calib_pos_base_lidar_y = lidar_y_filt;
         calib_yaw_base_odom = calib_odom_yaw;
-        calib_yaw_base_lidar = lidar_yaw_filt;
+        calib_lidar_yaw_unwrapped = lidar_yaw_filt;
+        calib_yaw_base_lidar = calib_lidar_yaw_unwrapped;
         calib_last_lidar_x = lidar_x_filt;
         calib_last_lidar_y = lidar_y_filt;
         calib_last_lidar_yaw = lidar_yaw_filt;
         return;
     }
 
+    calib_lidar_yaw_unwrapped += step_dyaw;
     calib_last_lidar_x = lidar_x_filt;
     calib_last_lidar_y = lidar_y_filt;
     calib_last_lidar_yaw = lidar_yaw_filt;
@@ -299,8 +304,8 @@ static void Locator_UpdateAutoCalib(float lidar_x_filt, float lidar_y_filt, floa
         }
     }
 
-    odom_dyaw = AngleDiff(calib_odom_yaw, calib_yaw_base_odom);
-    lidar_dyaw = AngleDiff(lidar_yaw_filt, calib_yaw_base_lidar);
+    odom_dyaw = calib_odom_yaw - calib_yaw_base_odom;
+    lidar_dyaw = calib_lidar_yaw_unwrapped - calib_yaw_base_lidar;
     if (fabsf(lidar_dyaw) >= LOCATOR_CALIB_MIN_YAW_DEG)
     {
         if (fabsf(odom_dyaw) >= LOCATOR_CALIB_MIN_YAW_DEG)
@@ -309,12 +314,18 @@ static void Locator_UpdateAutoCalib(float lidar_x_filt, float lidar_y_filt, floa
             if ((fabsf(candidate) >= LOCATOR_CALIB_MIN_FACTOR) &&
                 (fabsf(candidate) <= LOCATOR_CALIB_MAX_FACTOR))
             {
-                locator_calib.calib_kyaw = LOCATOR_YAW_CORR * candidate;
+                if (lidar_dyaw >= 0.0f)
+                {
+                    locator_calib.calib_kyaw = LOCATOR_YAW_CORR_CCW * candidate;
+                }
+                else
+                {
+                    locator_calib.calib_kyaw = LOCATOR_YAW_CORR_CW * candidate;
+                }
             }
         }
     }
 }
-
 void Locator_ApplyLidarPose(LocatorDataTypedef *locator, float x, float y, float yaw)
 {
     uint8_t lidar_first_sample = 0;
@@ -416,48 +427,45 @@ void Locator_ApplyLidarPose(LocatorDataTypedef *locator, float x, float y, float
 
 void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 {
-    int32_t gyro;//åŽŸå§‹æ•°æ®
-    float gyro_filt;//æ»¤æ³¢åŽçš„æ•°æ®
+    int32_t gyro;//Ô­Ê¼Êý¾Ý
+    float gyro_filt;//ÂË²¨ºóµÄÊý¾Ý
     float gyro_err;
     float yaw_rate;
     float abs_yaw_rate;
     float yaw_delta;
 
-    XV7011_ReadData32(&gyro);//è¯»å‡º
-    gyro_filt = WindowFilter(&Gyro_Window, gyro);//æ»¤æ³¢
+    XV7011_ReadData32(&gyro);//¶Á³ö
+    gyro_filt = WindowFilter(&Gyro_Window, gyro);//ÂË²¨
     
             if(gyro_filt >= 8388000 )
     {
         max_lost++;
     }
-        if(gyro_filt <= -8388000 )
+    if(gyro_filt <= -8388000 )
     {
         min_lost++;
     }
 
-    // å…ˆç”¨å½“å‰åç½®ä¼°è®¡è¯¯å·®ï¼Œå†åœ¨ä½Žè§’é€Ÿåº¦åŒºæ…¢é€Ÿè·Ÿè¸ªåç½®ï¼Œé¿å…é™æ­¢è‡ªå¢ž
+    // ÏÈÓÃµ±Ç°Æ«ÖÃ¹À¼ÆÎó²î£¬ÔÙÔÚµÍ½ÇËÙ¶ÈÇøÂýËÙ¸ú×ÙÆ«ÖÃ£¬±ÜÃâ¾²Ö¹×ÔÔö
     gyro_err = gyro_filt - GYRO_OFFSET;
     locator_last_gyro_err = gyro_err;
     locator_debug.gyro_err = gyro_err;
-    locator_debug.gyro_offset = GYRO_OFFSET;
 
     if (locator_still_lock)
     {
-        if (fabsf(gyro_err) <= LOCATOR_STILL_GYRO_BIAS_GATE)
+        if (fabsf(gyro_err) < LOCATOR_STILL_GYRO_BIAS_GATE)
         {
-            GYRO_OFFSET += LOCATOR_STILL_BIAS_ALPHA * gyro_err;
-            gyro_err = gyro_filt - GYRO_OFFSET;
-            locator_last_gyro_err = gyro_err;
-            locator_debug.gyro_err = gyro_err;
-            locator_debug.gyro_offset = GYRO_OFFSET;
+            GYRO_OFFSET += gyro_err * LOCATOR_STILL_BIAS_ALPHA;
         }
+        locator_calib.pos_yaw = calib_odom_yaw;
+        AngleNormal(&locator_calib.pos_yaw);
         return;
     }
 
-    // é€†æ—¶é’ˆä¸ºæ­£
+    // ÄæÊ±ÕëÎªÕý
     yaw_rate = -gyro_err;
 
-    // è½¯æ­»åŒºï¼šä¿ç•™å°è§’é€Ÿåº¦è¿žç»­æ€§ï¼Œé¿å…ç¡¬é˜ˆå€¼å¯¼è‡´åŠ¨æ€ç´¯è®¡ä¸¢å¤±
+    // ÈíËÀÇø£º±£ÁôÐ¡½ÇËÙ¶ÈÁ¬ÐøÐÔ£¬±ÜÃâÓ²ãÐÖµµ¼ÖÂ¶¯Ì¬ÀÛ¼Æ¶ªÊ§
     abs_yaw_rate = fabsf(yaw_rate);
     if (abs_yaw_rate <= NOISE_FILTERDATA)
     {
@@ -467,20 +475,29 @@ void Locator_Filter_ReadYaw(LocatorDataTypedef *locator)
 
     if (yaw_rate < 0.0f)
     {
-        yaw_delta = yaw_rate * GYRO_SCALE_FACTOR_Z * LOCATOR_YAW_CORR;
+        yaw_delta = yaw_rate * GYRO_SCALE_FACTOR_Z;
     }
     else
     {
-        yaw_delta = yaw_rate * GYRO_SCALE_FACTOR_F * LOCATOR_YAW_CORR;
+        yaw_delta = yaw_rate * GYRO_SCALE_FACTOR_F;
     }
+
+    // GYRO_SCALE_FACTOR_Z/F ÒÑ¾­°üº¬·½ÏòºÍÖ÷±ÈÀý£»ÕâÀï½ö±£ÁôÕý·´×ªÎ¢µ÷Èë¿Ú¡£
+    if (yaw_delta >= 0.0f)
+    {
+        yaw_delta *= LOCATOR_YAW_CORR_CCW;
+    }
+    else
+    {
+        yaw_delta *= LOCATOR_YAW_CORR_CW;
+    }
+
     locator->yaw += yaw_delta;
     calib_odom_yaw += yaw_delta;
-    AngleNormal(&calib_odom_yaw);
     locator_calib.pos_yaw = calib_odom_yaw;
+    AngleNormal(&locator_calib.pos_yaw);
 }
-
-
-//è¯»å…¥ç¼–ç å™¨çš„æ•°å€¼ï¼Œä¸Žæ­¤æ—¶çš„å§¿æ€è§’è®¡ç®—æ–°çš„ç©ºé—´åæ ‡ç³»ä¸­çš„åæ ‡
+//¶ÁÈë±àÂëÆ÷µÄÊýÖµ£¬Óë´ËÊ±µÄ×ËÌ¬½Ç¼ÆËãÐÂµÄ¿Õ¼ä×ø±êÏµÖÐµÄ×ø±ê
 void Locator_Calculate(LocatorDataTypedef *locator)
 {
     {
@@ -523,6 +540,7 @@ void Locator_Calculate(LocatorDataTypedef *locator)
             locator_calib.pos_x = calib_odom_x;
             locator_calib.pos_y = calib_odom_y;
             locator_calib.pos_yaw = calib_odom_yaw;
+            AngleNormal(&locator_calib.pos_yaw);
             return;
         }
 
@@ -534,7 +552,7 @@ void Locator_Calculate(LocatorDataTypedef *locator)
 
         shadowAngleCal = calib_odom_yaw + OFFSET_ANGLE;
         AngleNormal(&shadowAngleCal);
-        shadowDYaw = AngleDiff(calib_odom_yaw, calib_odom_prev_yaw);
+        shadowDYaw = calib_odom_yaw - calib_odom_prev_yaw;
         shadowDTheta = Angle2Rad(shadowDYaw);
         calib_odom_prev_yaw = calib_odom_yaw;
 
@@ -593,6 +611,7 @@ void Locator_Calculate(LocatorDataTypedef *locator)
         locator_calib.pos_x = calib_odom_x;
         locator_calib.pos_y = calib_odom_y;
         locator_calib.pos_yaw = calib_odom_yaw;
+        AngleNormal(&locator_calib.pos_yaw);
         return;
     }
 
@@ -600,21 +619,21 @@ void Locator_Calculate(LocatorDataTypedef *locator)
     float angleCal = locator->yaw + OFFSET_ANGLE;
     AngleNormal(&angleCal);
 
-	// --- è®¡ç®—æœ¬å‘¨æœŸ yaw å˜åŒ–é‡ ---
+	// --- ¼ÆËã±¾ÖÜÆÚ yaw ±ä»¯Á¿ ---
 	float dYaw = locator->yaw - locator_prev_yaw;
 
-	// å¤„ç†è·¨è¶Š Â±180Â° çš„è¾¹ç•Œè·³å˜
+	// ´¦Àí¿çÔ½ ¡À180¡ã µÄ±ß½çÌø±ä
 	if (dYaw > 180.0f)  dYaw -= 360.0f;
 	if (dYaw <= -180.0f) dYaw += 360.0f;
 
 	float dTheta = Angle2Rad(dYaw);
 	locator_prev_yaw = locator->yaw;
 
-    // è¯»å–ç¼–ç å™¨
+    // ¶ÁÈ¡±àÂëÆ÷
     int encoder1 = TIM2_Encoder_Read();
     int encoder2 = TIM4_Encoder_Read();
 
-    // æ­»åŒºæ»¤æ³¢
+    // ËÀÇøÂË²¨
     if (abs(encoder1) > ENCODER_NOISE_THRESHOLD) {
         locator_debug.dis_p_raw = (float)encoder1 * ENCODER_SCALE_FACTOR_P;
     } else {
@@ -633,14 +652,14 @@ void Locator_Calculate(LocatorDataTypedef *locator)
     locator_debug.enc1_cnt = encoder1;
     locator_debug.enc2_cnt = encoder2;
 
-    // --- åå¿ƒè¡¥å¿ï¼šæ¶ˆé™¤ç ç›˜ä¸åœ¨æ—‹è½¬ä¸­å¿ƒå¸¦æ¥çš„è™šå‡ä½ç§» ---
-    // æŽ¨å¯¼è§æ³¨é‡Šï¼šç ç›˜åœ¨ (0, -L) å¤„è‡ªè½¬ dThetaï¼ŒP/Qè½´å„å¼•å…¥ Â±L*dÎ¸/âˆš2 çš„è¯¯å·®
-    float correction = LOCATOR_OFFSET_L * dTheta * INV_SQRT2 * ROTATION_COMP_GAIN;  // L * dÎ¸ / âˆš2
+    // --- Æ«ÐÄ²¹³¥£ºÏû³ýÂëÅÌ²»ÔÚÐý×ªÖÐÐÄ´øÀ´µÄÐé¼ÙÎ»ÒÆ ---
+    // ÍÆµ¼¼û×¢ÊÍ£ºÂëÅÌÔÚ (0, -L) ´¦×Ô×ª dTheta£¬P/QÖá¸÷ÒýÈë ¡ÀL*d¦È/¡Ì2 µÄÎó²î
+    float correction = LOCATOR_OFFSET_L * dTheta * INV_SQRT2 * ROTATION_COMP_GAIN;  // L * d¦È / ¡Ì2
     locator->dis_p -= correction;
     locator->dis_q += correction;
     locator_debug.rotation_correction = correction;
 
-    // åæ ‡å˜æ¢ï¼ˆä¸ŽåŽŸæ¥å®Œå…¨ç›¸åŒï¼‰
+    // ×ø±ê±ä»»£¨ÓëÔ­À´ÍêÈ«ÏàÍ¬£©
     locator->pos_x += locator->dis_p * arm_cos_f32(Angle2Rad(angleCal))
                     - locator->dis_q * arm_sin_f32(Angle2Rad(angleCal));
     locator->pos_y += locator->dis_p * arm_sin_f32(Angle2Rad(angleCal))
@@ -649,7 +668,7 @@ void Locator_Calculate(LocatorDataTypedef *locator)
 }
 
 
-//ä½¿ç”¨DMAå°†å®šä½ä»ªæ•°æ®ä»ŽUSART1å‘é€å‡ºåŽ»
+//Ê¹ÓÃDMA½«¶¨Î»ÒÇÊý¾Ý´ÓUSART1·¢ËÍ³öÈ¥
 void Locator_USART_SendData(LocatorDataTypedef *locator)
 {
     uint8_t i;
@@ -659,17 +678,17 @@ void Locator_USART_SendData(LocatorDataTypedef *locator)
 
     USART1_DMA_TX_BUFFER[0] = 'P';
     USART1_DMA_TX_BUFFER[1] = 'G';
-    /*å‘é€xåæ ‡å€¼*/
+    /*·¢ËÍx×ø±êÖµ*/
     USART1_DMA_TX_BUFFER[2] = BYTE0(locator->pos_x);
     USART1_DMA_TX_BUFFER[3] = BYTE1(locator->pos_x);
     USART1_DMA_TX_BUFFER[4] = BYTE2(locator->pos_x);
     USART1_DMA_TX_BUFFER[5] = BYTE3(locator->pos_x);
-    /*å‘é€yåæ ‡å€¼*/
+    /*·¢ËÍy×ø±êÖµ*/
     USART1_DMA_TX_BUFFER[6] = BYTE0(locator->pos_y);
     USART1_DMA_TX_BUFFER[7] = BYTE1(locator->pos_y);
     USART1_DMA_TX_BUFFER[8] = BYTE2(locator->pos_y);
     USART1_DMA_TX_BUFFER[9] = BYTE3(locator->pos_y);
-    /*å‘é€æœºå™¨äººå§¿æ€è§’*/
+    /*·¢ËÍ»úÆ÷ÈË×ËÌ¬½Ç*/
     USART1_DMA_TX_BUFFER[10] = BYTE0(locator->yaw);
     USART1_DMA_TX_BUFFER[11] = BYTE1(locator->yaw);
     USART1_DMA_TX_BUFFER[12] = BYTE2(locator->yaw);
@@ -677,15 +696,15 @@ void Locator_USART_SendData(LocatorDataTypedef *locator)
 
     dataSum = 0;
     for (i = 0; i < 14; i++)
-        dataSum += USART1_DMA_TX_BUFFER[i]; //å’Œæ ¡éªŒ
+        dataSum += USART1_DMA_TX_BUFFER[i]; //ºÍÐ£Ñé
     USART1_DMA_TX_BUFFER[14] = dataSum;
 
-    UASRT1_DMA_TX(); // DMAå‘é€ä»¥å®žçŽ°ç¨‹åºå¹¶è¡Œï¼Œå‘é€14ä¸ªå­—èŠ‚è€—æ—¶æ°´å¹³è‡³å°‘1.2ms
+    UASRT1_DMA_TX(); // DMA·¢ËÍÒÔÊµÏÖ³ÌÐò²¢ÐÐ£¬·¢ËÍ14¸ö×Ö½ÚºÄÊ±Ë®Æ½ÖÁÉÙ1.2ms
 }
 
 /**
- *@brief å°†è§’åº¦å½’ä¸€åŒ–åˆ°é›¶å‘¨æœŸ(-180Â°ï¼Œ180Â°]
- *@param angleï¼šè¾“å…¥è§’åº¦å€¼
+ *@brief ½«½Ç¶È¹éÒ»»¯µ½ÁãÖÜÆÚ(-180¡ã£¬180¡ã]
+ *@param angle£ºÊäÈë½Ç¶ÈÖµ
  *@note
  */
 static void AngleNormal(float *angle)
@@ -701,8 +720,8 @@ static void AngleNormal(float *angle)
 }
 
 /**
- *@brief å°†è§’åº¦è½¬åŒ–ä¸ºå¼§åº¦åˆ¶
- *@param angleï¼šè¾“å…¥è§’åº¦å€¼
+ *@brief ½«½Ç¶È×ª»¯Îª»¡¶ÈÖÆ
+ *@param angle£ºÊäÈë½Ç¶ÈÖµ
  *@note
  */
 static float Angle2Rad(float angle)

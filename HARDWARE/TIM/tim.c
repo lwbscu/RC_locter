@@ -15,47 +15,47 @@ void TIMER_TASK_TIM3_Init(void)
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseStructure;
 	NVIC_InitTypeDef NVIC_InitStructure;
 
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM3, ENABLE); //æ—¶é’Ÿä½¿èƒ½
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM3, ENABLE); //Ê±ÖÓÊ¹ÄÜ
 
-	//å®šæ—¶å™¨TIM3åˆå§‹åŒ–
-	TIM_TimeBaseStructure.TIM_Period = 99;						//è®¾ç½®åœ¨ä¸‹ä¸€ä¸ªæ›´æ–°äº‹ä»¶è£…å…¥æ´»åŠ¨çš„è‡ªåŠ¨é‡è£…è½½å¯„å­˜å™¨å‘¨æœŸçš„å€¼
-	TIM_TimeBaseStructure.TIM_Prescaler = 83;					//è®¾ç½®ç”¨æ¥ä½œä¸ºTIMxæ—¶é’Ÿé¢‘ç‡é™¤æ•°çš„é¢„åˆ†é¢‘å€¼
-	TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;		//è®¾ç½®æ—¶é’Ÿåˆ†å‰²:TDTS = Tck_tim
-	TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; //TIMå‘ä¸Šè®¡æ•°æ¨¡å¼
-	TIM_TimeBaseInit(TIM3, &TIM_TimeBaseStructure);				//æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–TIMxçš„æ—¶é—´åŸºæ•°å•ä½
+	//¶¨Ê±Æ÷TIM3³õÊ¼»¯
+	TIM_TimeBaseStructure.TIM_Period = 99;						//ÉèÖÃÔÚÏÂÒ»¸ö¸üĞÂÊÂ¼ş×°Èë»î¶¯µÄ×Ô¶¯ÖØ×°ÔØ¼Ä´æÆ÷ÖÜÆÚµÄÖµ
+	TIM_TimeBaseStructure.TIM_Prescaler = 83;					//ÉèÖÃÓÃÀ´×÷ÎªTIMxÊ±ÖÓÆµÂÊ³ıÊıµÄÔ¤·ÖÆµÖµ
+	TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;		//ÉèÖÃÊ±ÖÓ·Ö¸î:TDTS = Tck_tim
+	TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; //TIMÏòÉÏ¼ÆÊıÄ£Ê½
+	TIM_TimeBaseInit(TIM3, &TIM_TimeBaseStructure);				//¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯TIMxµÄÊ±¼ä»ùÊıµ¥Î»
 
-	TIM_ITConfig(TIM3, TIM_IT_Update, ENABLE); //ä½¿èƒ½æŒ‡å®šçš„TIM6ä¸­æ–­,å…è®¸æ›´æ–°ä¸­æ–­
+	TIM_ITConfig(TIM3, TIM_IT_Update, ENABLE); //Ê¹ÄÜÖ¸¶¨µÄTIM6ÖĞ¶Ï,ÔÊĞí¸üĞÂÖĞ¶Ï
 
-	//ä¸­æ–­ä¼˜å…ˆçº§NVICè®¾ç½®
-	NVIC_InitStructure.NVIC_IRQChannel = TIM3_IRQn;			  //TIM3ä¸­æ–­
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1; //å…ˆå ä¼˜å…ˆçº§0çº§
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;		  //ä»ä¼˜å…ˆçº§3çº§
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  //IRQé€šé“è¢«ä½¿èƒ½
-	NVIC_Init(&NVIC_InitStructure);							  //åˆå§‹åŒ–NVICå¯„å­˜å™¨
+	//ÖĞ¶ÏÓÅÏÈ¼¶NVICÉèÖÃ
+	NVIC_InitStructure.NVIC_IRQChannel = TIM3_IRQn;			  //TIM3ÖĞ¶Ï
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1; //ÏÈÕ¼ÓÅÏÈ¼¶0¼¶
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;		  //´ÓÓÅÏÈ¼¶3¼¶
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  //IRQÍ¨µÀ±»Ê¹ÄÜ
+	NVIC_Init(&NVIC_InitStructure);							  //³õÊ¼»¯NVIC¼Ä´æÆ÷
 	TIM_Cmd(TIM3, ENABLE);
 }
 
 void TIM3_IRQHandler(void)
 {
-	static u16 count;//è®¡æ—¶å˜é‡
+	static u16 count;//¼ÆÊ±±äÁ¿
 	static int32_t gyro;
 	static int32_t sumGyro;
-	if (TIM_GetITStatus(TIM3, TIM_IT_Update) != RESET) //æ£€æŸ¥æŒ‡å®šçš„TIMä¸­æ–­å‘ç”Ÿä¸å¦:TIM ä¸­æ–­æº
+	if (TIM_GetITStatus(TIM3, TIM_IT_Update) != RESET) //¼ì²éÖ¸¶¨µÄTIMÖĞ¶Ï·¢ÉúÓë·ñ:TIM ÖĞ¶ÏÔ´
 	{
-		if(locatorInitflag)//åˆå§‹åŒ–ï¼Œè®¡ç®—å¯åŠ¨æ—¶INITCOUNTä¸ªæ•°æ®çš„å‡å€¼ï¼Œç”¨äºæ¶ˆé™¤è¯¯å·®
+		if(locatorInitflag)//³õÊ¼»¯£¬¼ÆËãÆô¶¯Ê±INITCOUNT¸öÊı¾İµÄ¾ùÖµ£¬ÓÃÓÚÏû³ıÎó²î
 		{
 			XV7011_ReadData32(&gyro);
 			sumGyro += gyro;
 			count++;
 			if (count == INITCOUNT)
 			{
-				GYRO_OFFSET = (float)sumGyro / (float)INITCOUNT;//è®¡ç®—åç§»é‡
-				WindowFilterStructInit(&Gyro_Window, 20,(int32_t)GYRO_OFFSET);//åˆ©ç”¨å¾—åˆ°çš„åç§»é‡åˆå§‹åŒ–çª—å£æ»¤æ³¢å™¨çš„ç»“æ„ä½“
+				GYRO_OFFSET = (float)sumGyro / (float)INITCOUNT;//¼ÆËãÆ«ÒÆÁ¿
+				WindowFilterStructInit(&Gyro_Window, 20,(int32_t)GYRO_OFFSET);//ÀûÓÃµÃµ½µÄÆ«ÒÆÁ¿³õÊ¼»¯´°¿ÚÂË²¨Æ÷µÄ½á¹¹Ìå
 				count = 0;
 				locatorInitflag = 0;
 			}
 		}
-		else//æ­£å¸¸å·¥ä½œæ¨¡å¼ä¸‹æ‰§è¡Œçš„éƒ¨åˆ†ï¼Œè¿›è¡Œç§¯åˆ†ï¼Œä»¥åŠæ—¶é—´æ ‡å¿—çš„æ§åˆ¶
+		else//Õı³£¹¤×÷Ä£Ê½ÏÂÖ´ĞĞµÄ²¿·Ö£¬½øĞĞ»ı·Ö£¬ÒÔ¼°Ê±¼ä±êÖ¾µÄ¿ØÖÆ
 		{
 			Locator_Filter_ReadYaw(&locator);
 			count = (count + 1) % 1000;
@@ -67,11 +67,11 @@ void TIM3_IRQHandler(void)
 			{
 				locatorVofaSendflag = 1;
 			}
-			if (!(count % CALCOUNT))//è®¡ç®—æ—¶é—´æ ‡å¿—æ§åˆ¶
+			if (!(count % CALCOUNT))//¼ÆËãÊ±¼ä±êÖ¾¿ØÖÆ
 			{
 				locatorCalflag = 1;
 			}
 		}
-		TIM_ClearITPendingBit(TIM3, TIM_IT_Update); //æ¸…é™¤TIMxçš„ä¸­æ–­å¾…å¤„ç†ä½:TIM ä¸­æ–­æº
+		TIM_ClearITPendingBit(TIM3, TIM_IT_Update); //Çå³ıTIMxµÄÖĞ¶Ï´ı´¦ÀíÎ»:TIM ÖĞ¶ÏÔ´
 	}
 }

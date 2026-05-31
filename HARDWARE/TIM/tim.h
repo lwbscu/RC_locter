@@ -5,9 +5,9 @@
 
 #define LOCATOR_USART1_SENDCOUNT 20  // USART1 PG packet period: 2ms, 500Hz
 #define CALCOUNT 20                  // Locator calculation period: 2ms, 500Hz
-#define INITCOUNT 15000 //è®¡ç®—ä¼ æ„Ÿå™¨çš„åç§»é‡æ‰€å–çš„æ¬¡æ•°
+#define INITCOUNT 15000 //¼ÆËã´«¸ĞÆ÷µÄÆ«ÒÆÁ¿ËùÈ¡µÄ´ÎÊı
 
-//è®¡æ—¶æ§åˆ¶ä½¿ç”¨åˆ°çš„æ ‡å¿—ä½ï¼Œ1ä¸ºæœ‰æ•ˆ
+//¼ÆÊ±¿ØÖÆÊ¹ÓÃµ½µÄ±êÖ¾Î»£¬1ÎªÓĞĞ§
 extern uint8_t locatorSendflag;
 extern uint8_t locatorVofaSendflag;
 extern uint8_t locatorCalflag;

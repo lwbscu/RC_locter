@@ -8,22 +8,22 @@
 #include "stdlib.h"
 #include "includes.h"
 
-// CANåˆå§‹åŒ–
-// tsjw:é‡æ–°åŒæ­¥è·³è·ƒæ—¶é—´å•å…ƒ.èŒƒå›´:CAN_SJW_1tq~ CAN_SJW_4tq
-// tbs2:æ—¶é—´æ®µ2çš„æ—¶é—´å•å…ƒ.   èŒƒå›´:CAN_BS2_1tq~CAN_BS2_8tq;
-// tbs1:æ—¶é—´æ®µ1çš„æ—¶é—´å•å…ƒ.   èŒƒå›´:CAN_BS1_1tq ~CAN_BS1_16tq
-// brp :æ³¢ç‰¹ç‡åˆ†é¢‘å™¨.èŒƒå›´:1~1024; tq=(brp)*tpclk1
-//æ³¢ç‰¹ç‡=Fpclk1/((tbs1+1+tbs2+1+1)*brp);
-// mode:CAN_Mode_Normal,æ™®é€šæ¨¡å¼;CAN_Mode_LoopBack,å›ç¯æ¨¡å¼;
-// Fpclk1çš„æ—¶é’Ÿåœ¨åˆå§‹åŒ–çš„æ—¶å€™è®¾ç½®ä¸º42M,å¦‚æœè®¾ç½®CAN1_Mode_Init(CAN_SJW_1tq,CAN_BS2_6tq,CAN_BS1_7tq,6,CAN_Mode_LoopBack);
-//åˆ™æ³¢ç‰¹ç‡ä¸º:42M/((6+7+1)*6)=500Kbps
-//è¿”å›å€¼:0,åˆå§‹åŒ–OK;
-//å…¶ä»–,åˆå§‹åŒ–å¤±è´¥;
+// CAN³õÊ¼»¯
+// tsjw:ÖØĞÂÍ¬²½ÌøÔ¾Ê±¼äµ¥Ôª.·¶Î§:CAN_SJW_1tq~ CAN_SJW_4tq
+// tbs2:Ê±¼ä¶Î2µÄÊ±¼äµ¥Ôª.   ·¶Î§:CAN_BS2_1tq~CAN_BS2_8tq;
+// tbs1:Ê±¼ä¶Î1µÄÊ±¼äµ¥Ôª.   ·¶Î§:CAN_BS1_1tq ~CAN_BS1_16tq
+// brp :²¨ÌØÂÊ·ÖÆµÆ÷.·¶Î§:1~1024; tq=(brp)*tpclk1
+//²¨ÌØÂÊ=Fpclk1/((tbs1+1+tbs2+1+1)*brp);
+// mode:CAN_Mode_Normal,ÆÕÍ¨Ä£Ê½;CAN_Mode_LoopBack,»Ø»·Ä£Ê½;
+// Fpclk1µÄÊ±ÖÓÔÚ³õÊ¼»¯µÄÊ±ºòÉèÖÃÎª42M,Èç¹ûÉèÖÃCAN1_Mode_Init(CAN_SJW_1tq,CAN_BS2_6tq,CAN_BS1_7tq,6,CAN_Mode_LoopBack);
+//Ôò²¨ÌØÂÊÎª:42M/((6+7+1)*6)=500Kbps
+//·µ»ØÖµ:0,³õÊ¼»¯OK;
+//ÆäËû,³õÊ¼»¯Ê§°Ü;
 
-//æ ¹æ®ODIVEè§„åˆ™ å…¶åŸºç¡€ID ä¸º can_id = axis_id << 5 | cmd_id ï¼š ä¾‹å¦‚ï¼Œ0x01å¸¦æœ‰  å‘½ä»¤ID 0x0C  å°†å¯¼è‡´ 0x2C
-// ODRIVE axis0 çš„èŠ‚ç‚¹ID ä¸º 4 = 0000 0100 å·¦ç§»äº”ä½åä¸º 000 1010 0000  =  0x0A0
-// ODRIVE axis1 çš„èŠ‚ç‚¹ID ä¸º 5 = 0000 0101 å·¦ç§»äº”ä½åä¸º 000 1000 0000  =  0x080
-//æ‰€ä»¥ç”¨å±è”½æ¨¡å¼åªè¦æ˜¯å¼€å¤´ä¸º 0x0A0 å’Œ 0x080 ä»¥åŠ 0x0C0 çš„ IDéƒ½èƒ½é€šè¿‡, å°†å‰4ä½IDå®Œå…¨åŒ¹é…ä½ 000 1xxx xxxx
+//¸ù¾İODIVE¹æÔò Æä»ù´¡ID Îª can_id = axis_id << 5 | cmd_id £º ÀıÈç£¬0x01´øÓĞ  ÃüÁîID 0x0C  ½«µ¼ÖÂ 0x2C
+// ODRIVE axis0 µÄ½ÚµãID Îª 4 = 0000 0100 ×óÒÆÎåÎ»ºóÎª 000 1010 0000  =  0x0A0
+// ODRIVE axis1 µÄ½ÚµãID Îª 5 = 0000 0101 ×óÒÆÎåÎ»ºóÎª 000 1000 0000  =  0x080
+//ËùÒÔÓÃÆÁ±ÎÄ£Ê½Ö»ÒªÊÇ¿ªÍ·Îª 0x0A0 ºÍ 0x080 ÒÔ¼° 0x0C0 µÄ ID¶¼ÄÜÍ¨¹ı, ½«Ç°4Î»IDÍêÈ«Æ¥ÅäÎ» 000 1xxx xxxx
 
 void FOC_CAN1_Mode_Init(void)
 {
@@ -34,60 +34,60 @@ void FOC_CAN1_Mode_Init(void)
 #if CAN1_RX0_INT_ENABLE
 	NVIC_InitTypeDef NVIC_InitStructure;
 #endif
-	//ä½¿èƒ½ç›¸å…³æ—¶é’Ÿ
-	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE); //ä½¿èƒ½PORTAæ—¶é’Ÿ
+	//Ê¹ÄÜÏà¹ØÊ±ÖÓ
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE); //Ê¹ÄÜPORTAÊ±ÖÓ
 
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_CAN1, ENABLE); //ä½¿èƒ½CAN1æ—¶é’Ÿ
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_CAN1, ENABLE); //Ê¹ÄÜCAN1Ê±ÖÓ
 
-	//åˆå§‹åŒ–GPIO
+	//³õÊ¼»¯GPIO
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_12;
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //å¤ç”¨åŠŸèƒ½
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //æ¨æŒ½è¾“å‡º
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //¸´ÓÃ¹¦ÄÜ
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //ÍÆÍìÊä³ö
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ä¸Šæ‹‰
-	GPIO_Init(GPIOA, &GPIO_InitStructure);			   //åˆå§‹åŒ–PA11,PA12
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ÉÏÀ­
+	GPIO_Init(GPIOA, &GPIO_InitStructure);			   //³õÊ¼»¯PA11,PA12
 
-	//å¼•è„šå¤ç”¨æ˜ å°„é…ç½®
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource11, GPIO_AF_CAN1); // GPIOA11å¤ç”¨ä¸ºCAN1
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource12, GPIO_AF_CAN1); // GPIOA12å¤ç”¨ä¸ºCAN1
+	//Òı½Å¸´ÓÃÓ³ÉäÅäÖÃ
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource11, GPIO_AF_CAN1); // GPIOA11¸´ÓÃÎªCAN1
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource12, GPIO_AF_CAN1); // GPIOA12¸´ÓÃÎªCAN1
 
-	// CANå•å…ƒè®¾ç½®
-	CAN_InitStructure.CAN_TTCM = DISABLE;		  //éæ—¶é—´è§¦å‘é€šä¿¡æ¨¡å¼
-	CAN_InitStructure.CAN_ABOM = DISABLE;		  //è½¯ä»¶è‡ªåŠ¨ç¦»çº¿ç®¡ç†
-	CAN_InitStructure.CAN_AWUM = DISABLE;		  //ç¡çœ æ¨¡å¼é€šè¿‡è½¯ä»¶å”¤é†’(æ¸…é™¤CAN->MCRçš„SLEEPä½)
-	CAN_InitStructure.CAN_NART = ENABLE;		  //ç¦æ­¢æŠ¥æ–‡è‡ªåŠ¨ä¼ é€
-	CAN_InitStructure.CAN_RFLM = DISABLE;		  //æŠ¥æ–‡ä¸é”å®š,æ–°çš„è¦†ç›–æ—§çš„
-	CAN_InitStructure.CAN_TXFP = DISABLE;		  //ä¼˜å…ˆçº§ç”±æŠ¥æ–‡æ ‡è¯†ç¬¦å†³å®š
-	CAN_InitStructure.CAN_Mode = CAN_Mode_Normal; //æ¨¡å¼è®¾ç½®
-	CAN_InitStructure.CAN_SJW = CAN_SJW_1tq;	  //é‡æ–°åŒæ­¥è·³è·ƒå®½åº¦(Tsjw)ä¸ºtsjw+1ä¸ªæ—¶é—´å•ä½ CAN_SJW_1tq~CAN_SJW_4tq
-	CAN_InitStructure.CAN_BS1 = CAN_BS1_7tq;	  // Tbs1èŒƒå›´CAN_BS1_1tq ~CAN_BS1_16tq
-	CAN_InitStructure.CAN_BS2 = CAN_BS2_6tq;	  // Tbs2èŒƒå›´CAN_BS2_1tq ~	CAN_BS2_8tq
-	CAN_InitStructure.CAN_Prescaler = 3;		  //åˆ†é¢‘ç³»æ•°(Fdiv)ä¸ºbrp+1
-	CAN_Init(CAN1, &CAN_InitStructure);			  // åˆå§‹åŒ–CAN1
+	// CANµ¥ÔªÉèÖÃ
+	CAN_InitStructure.CAN_TTCM = DISABLE;		  //·ÇÊ±¼ä´¥·¢Í¨ĞÅÄ£Ê½
+	CAN_InitStructure.CAN_ABOM = DISABLE;		  //Èí¼ş×Ô¶¯ÀëÏß¹ÜÀí
+	CAN_InitStructure.CAN_AWUM = DISABLE;		  //Ë¯ÃßÄ£Ê½Í¨¹ıÈí¼ş»½ĞÑ(Çå³ıCAN->MCRµÄSLEEPÎ»)
+	CAN_InitStructure.CAN_NART = ENABLE;		  //½ûÖ¹±¨ÎÄ×Ô¶¯´«ËÍ
+	CAN_InitStructure.CAN_RFLM = DISABLE;		  //±¨ÎÄ²»Ëø¶¨,ĞÂµÄ¸²¸Ç¾ÉµÄ
+	CAN_InitStructure.CAN_TXFP = DISABLE;		  //ÓÅÏÈ¼¶ÓÉ±¨ÎÄ±êÊ¶·û¾ö¶¨
+	CAN_InitStructure.CAN_Mode = CAN_Mode_Normal; //Ä£Ê½ÉèÖÃ
+	CAN_InitStructure.CAN_SJW = CAN_SJW_1tq;	  //ÖØĞÂÍ¬²½ÌøÔ¾¿í¶È(Tsjw)Îªtsjw+1¸öÊ±¼äµ¥Î» CAN_SJW_1tq~CAN_SJW_4tq
+	CAN_InitStructure.CAN_BS1 = CAN_BS1_7tq;	  // Tbs1·¶Î§CAN_BS1_1tq ~CAN_BS1_16tq
+	CAN_InitStructure.CAN_BS2 = CAN_BS2_6tq;	  // Tbs2·¶Î§CAN_BS2_1tq ~	CAN_BS2_8tq
+	CAN_InitStructure.CAN_Prescaler = 3;		  //·ÖÆµÏµÊı(Fdiv)Îªbrp+1
+	CAN_Init(CAN1, &CAN_InitStructure);			  // ³õÊ¼»¯CAN1
 
-	//é…ç½®è¿‡æ»¤å™¨
-	CAN_FilterInitStructure.CAN_FilterNumber = 0;					 //è¿‡æ»¤å™¨0
-	CAN_FilterInitStructure.CAN_FilterMode = CAN_FilterMode_IdMask;	 //å±è”½ä½æ¨¡å¼
-	CAN_FilterInitStructure.CAN_FilterScale = CAN_FilterScale_32bit; // 32ä½
+	//ÅäÖÃ¹ıÂËÆ÷
+	CAN_FilterInitStructure.CAN_FilterNumber = 0;					 //¹ıÂËÆ÷0
+	CAN_FilterInitStructure.CAN_FilterMode = CAN_FilterMode_IdMask;	 //ÆÁ±ÎÎ»Ä£Ê½
+	CAN_FilterInitStructure.CAN_FilterScale = CAN_FilterScale_32bit; // 32Î»
 	CAN_FilterInitStructure.CAN_FilterIdLow = 0;
 	CAN_FilterInitStructure.CAN_FilterIdHigh = 0x1000;
-	CAN_FilterInitStructure.CAN_FilterMaskIdHigh = 0xF000; // 32ä½MASK
+	CAN_FilterInitStructure.CAN_FilterMaskIdHigh = 0xF000; // 32Î»MASK
 	CAN_FilterInitStructure.CAN_FilterMaskIdLow = 0x0002;
-	CAN_FilterInitStructure.CAN_FilterFIFOAssignment = CAN_Filter_FIFO0; //è¿‡æ»¤å™¨0å…³è”åˆ°FIFO0
-	CAN_FilterInitStructure.CAN_FilterActivation = ENABLE;				 //æ¿€æ´»è¿‡æ»¤å™¨0
-	CAN_FilterInit(&CAN_FilterInitStructure);							 //æ»¤æ³¢å™¨åˆå§‹åŒ–
+	CAN_FilterInitStructure.CAN_FilterFIFOAssignment = CAN_Filter_FIFO0; //¹ıÂËÆ÷0¹ØÁªµ½FIFO0
+	CAN_FilterInitStructure.CAN_FilterActivation = ENABLE;				 //¼¤»î¹ıÂËÆ÷0
+	CAN_FilterInit(&CAN_FilterInitStructure);							 //ÂË²¨Æ÷³õÊ¼»¯
 
-	CAN_ITConfig(CAN1, CAN_IT_FMP0, DISABLE); // FIFO0æ¶ˆæ¯æŒ‚å·ä¸­æ–­æš‚æ—¶ä¸å…è®¸.
+	CAN_ITConfig(CAN1, CAN_IT_FMP0, DISABLE); // FIFO0ÏûÏ¢¹ÒºÅÖĞ¶ÏÔİÊ±²»ÔÊĞí.
 
 	NVIC_InitStructure.NVIC_IRQChannel = CAN1_RX0_IRQn;
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2; // ä¸»ä¼˜å…ˆçº§ä¸º2
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;		  // æ¬¡ä¼˜å…ˆçº§ä¸º0
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2; // Ö÷ÓÅÏÈ¼¶Îª2
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;		  // ´ÎÓÅÏÈ¼¶Îª0
 	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
 	NVIC_Init(&NVIC_InitStructure);
 }
 
-#if CAN1_RX0_INT_ENABLE //ä½¿èƒ½RX0ä¸­æ–­
-//ä¸­æ–­æœåŠ¡å‡½æ•°
+#if CAN1_RX0_INT_ENABLE //Ê¹ÄÜRX0ÖĞ¶Ï
+//ÖĞ¶Ï·şÎñº¯Êı
 void CAN1_RX0_IRQHandler(void)
 {
 	//	OS_ERR err;
@@ -95,9 +95,9 @@ void CAN1_RX0_IRQHandler(void)
 
 	CanRxMsg rx_message;
 	// if( CAN_MessagePending(CAN1,CAN_FIFO0)==0) 	return;
-	CAN_Receive(CAN1, CAN_FIFO0, &rx_message); //è¯»å–é‚®ç®±æ•°æ®
+	CAN_Receive(CAN1, CAN_FIFO0, &rx_message); //¶ÁÈ¡ÓÊÏäÊı¾İ
 	printf("%x\r\n", rx_message.StdId);
-	//	OSIntExit();//å‘Šè¯‰æ“ä½œç³»ç»Ÿé€€å‡ºä¸­æ–­
+	//	OSIntExit();//¸æËß²Ù×÷ÏµÍ³ÍË³öÖĞ¶Ï
 }
 #endif
 
@@ -106,17 +106,17 @@ u8 FOC_CAN1_Send_Msg(u32 ID, u8 *msg, u8 len)
 	u8 mbox;
 	u16 i = 0;
 	CanTxMsg TxMessage;
-	TxMessage.StdId = ID; // æ ‡å‡†æ ‡è¯†ç¬¦ä¸º0
-	TxMessage.ExtId = ID; // è®¾ç½®æ‰©å±•æ ‡ç¤ºç¬¦ï¼ˆ29ä½ï¼‰
-	TxMessage.IDE = 0;	  // ä½¿ç”¨æ‰©å±•æ ‡è¯†ç¬¦
-	TxMessage.RTR = 0;	  // æ¶ˆæ¯ç±»å‹ä¸ºæ•°æ®å¸§ï¼Œä¸€å¸§8ä½
-	TxMessage.DLC = len;  // å‘é€ä¸¤å¸§ä¿¡æ¯
+	TxMessage.StdId = ID; // ±ê×¼±êÊ¶·ûÎª0
+	TxMessage.ExtId = ID; // ÉèÖÃÀ©Õ¹±êÊ¾·û£¨29Î»£©
+	TxMessage.IDE = 0;	  // Ê¹ÓÃÀ©Õ¹±êÊ¶·û
+	TxMessage.RTR = 0;	  // ÏûÏ¢ÀàĞÍÎªÊı¾İÖ¡£¬Ò»Ö¡8Î»
+	TxMessage.DLC = len;  // ·¢ËÍÁ½Ö¡ĞÅÏ¢
 	for (i = 0; i < len; i++)
-		TxMessage.Data[i] = msg[i]; // ç¬¬ä¸€å¸§ä¿¡æ¯
+		TxMessage.Data[i] = msg[i]; // µÚÒ»Ö¡ĞÅÏ¢
 	mbox = CAN_Transmit(CAN1, &TxMessage);
 	i = 0;
 	while ((CAN_TransmitStatus(CAN1, mbox) == CAN_TxStatus_Failed) && (i < 0XFFF))
-		i++; //ç­‰å¾…å‘é€ç»“æŸ
+		i++; //µÈ´ı·¢ËÍ½áÊø
 	if (i >= 0XFFF)
 		return 1;
 	return 0;
@@ -127,8 +127,8 @@ u8 FOC_CAN1_Receive_Msg(u8 *buf)
 	u32 i;
 	CanRxMsg RxMessage;
 	if (CAN_MessagePending(CAN1, CAN_FIFO0) == 0)
-		return 0;							  //æ²¡æœ‰æ¥æ”¶åˆ°æ•°æ®,ç›´æ¥é€€å‡º
-	CAN_Receive(CAN1, CAN_FIFO0, &RxMessage); //è¯»å–æ•°æ®
+		return 0;							  //Ã»ÓĞ½ÓÊÕµ½Êı¾İ,Ö±½ÓÍË³ö
+	CAN_Receive(CAN1, CAN_FIFO0, &RxMessage); //¶ÁÈ¡Êı¾İ
 	for (i = 0; i < RxMessage.DLC; i++)
 		buf[i] = RxMessage.Data[i];
 	return RxMessage.DLC;

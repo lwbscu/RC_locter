@@ -7,45 +7,45 @@ void SPI_ModeSet(SPI_TypeDef *SPIx, uint8_t mode)
 {
 	SPI_InitTypeDef SPI_InitStructure;
 
-	SPI_InitStructure.SPI_Direction = SPI_Direction_2Lines_FullDuplex; //åŒçº¿å…¨åŒå·¥
-	SPI_InitStructure.SPI_Mode = SPI_Mode_Master;					   //ä¸»æ¨¡å¼
-	SPI_InitStructure.SPI_DataSize = SPI_DataSize_8b;				   //æ•°æ®å¤§å°8ä½
+	SPI_InitStructure.SPI_Direction = SPI_Direction_2Lines_FullDuplex; //Ë«ÏßÈ«Ë«¹¤
+	SPI_InitStructure.SPI_Mode = SPI_Mode_Master;					   //Ö÷Ä£Ê½
+	SPI_InitStructure.SPI_DataSize = SPI_DataSize_8b;				   //Êı¾İ´óĞ¡8Î»
 	switch (mode)
 	{
 	case 0:
 	{
-		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //æ—¶é’Ÿææ€§ï¼Œç©ºé—²æ—¶ä¸ºä½
-		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //ç¬¬1ä¸ªè¾¹æ²¿æœ‰æ•ˆï¼Œä¸Šå‡æ²¿ä¸ºé‡‡æ ·æ—¶åˆ»
+		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //Ê±ÖÓ¼«ĞÔ£¬¿ÕÏĞÊ±ÎªµÍ
+		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //µÚ1¸ö±ßÑØÓĞĞ§£¬ÉÏÉıÑØÎª²ÉÑùÊ±¿Ì
 	}
 	break;
 	case 1:
 	{
-		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //æ—¶é’Ÿææ€§ï¼Œç©ºé—²æ—¶ä¸ºä½
-		SPI_InitStructure.SPI_CPHA = SPI_CPHA_2Edge; //ç¬¬1ä¸ªè¾¹æ²¿æœ‰æ•ˆï¼Œä¸Šå‡æ²¿ä¸ºé‡‡æ ·æ—¶åˆ»
+		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //Ê±ÖÓ¼«ĞÔ£¬¿ÕÏĞÊ±ÎªµÍ
+		SPI_InitStructure.SPI_CPHA = SPI_CPHA_2Edge; //µÚ1¸ö±ßÑØÓĞĞ§£¬ÉÏÉıÑØÎª²ÉÑùÊ±¿Ì
 	}
 	break;
 	case 2:
 	{
-		SPI_InitStructure.SPI_CPOL = SPI_CPOL_High;	 //æ—¶é’Ÿææ€§ï¼Œç©ºé—²æ—¶ä¸ºé«˜
-		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //ç¬¬1ä¸ªè¾¹æ²¿æœ‰æ•ˆï¼Œä¸Šå‡æ²¿ä¸ºé‡‡æ ·æ—¶åˆ»
+		SPI_InitStructure.SPI_CPOL = SPI_CPOL_High;	 //Ê±ÖÓ¼«ĞÔ£¬¿ÕÏĞÊ±Îª¸ß
+		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //µÚ1¸ö±ßÑØÓĞĞ§£¬ÉÏÉıÑØÎª²ÉÑùÊ±¿Ì
 	}
 	break;
 	case 3:
 	{
-		SPI_InitStructure.SPI_CPOL = SPI_CPOL_High;	 //æ—¶é’Ÿææ€§ï¼Œç©ºé—²æ—¶ä¸ºé«˜
-		SPI_InitStructure.SPI_CPHA = SPI_CPHA_2Edge; //ç¬¬1ä¸ªè¾¹æ²¿æœ‰æ•ˆï¼Œä¸Šå‡æ²¿ä¸ºé‡‡æ ·æ—¶åˆ»
+		SPI_InitStructure.SPI_CPOL = SPI_CPOL_High;	 //Ê±ÖÓ¼«ĞÔ£¬¿ÕÏĞÊ±Îª¸ß
+		SPI_InitStructure.SPI_CPHA = SPI_CPHA_2Edge; //µÚ1¸ö±ßÑØÓĞĞ§£¬ÉÏÉıÑØÎª²ÉÑùÊ±¿Ì
 	}
 	break;
 	default:
 	{
-		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //æ—¶é’Ÿææ€§ï¼Œç©ºé—²æ—¶ä¸ºä½
-		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //ç¬¬1ä¸ªè¾¹æ²¿æœ‰æ•ˆï¼Œä¸Šå‡æ²¿ä¸ºé‡‡æ ·æ—¶åˆ»
+		SPI_InitStructure.SPI_CPOL = SPI_CPOL_Low;	 //Ê±ÖÓ¼«ĞÔ£¬¿ÕÏĞÊ±ÎªµÍ
+		SPI_InitStructure.SPI_CPHA = SPI_CPHA_1Edge; //µÚ1¸ö±ßÑØÓĞĞ§£¬ÉÏÉıÑØÎª²ÉÑùÊ±¿Ì
 	}
 	break;
 	}
-	SPI_InitStructure.SPI_NSS = SPI_NSS_Soft;							// NSSä¿¡å·ç”±è½¯ä»¶äº§ç”Ÿ
-	SPI_InitStructure.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_16; // 16åˆ†é¢‘ï¼Œ5.25MHz
-	SPI_InitStructure.SPI_FirstBit = SPI_FirstBit_MSB;					//é«˜ä½åœ¨å‰
+	SPI_InitStructure.SPI_NSS = SPI_NSS_Soft;							// NSSĞÅºÅÓÉÈí¼ş²úÉú
+	SPI_InitStructure.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_16; // 16·ÖÆµ£¬5.25MHz
+	SPI_InitStructure.SPI_FirstBit = SPI_FirstBit_MSB;					//¸ßÎ»ÔÚÇ°
 	SPI_InitStructure.SPI_CRCPolynomial = 7;
 	SPI_Init(SPIx, &SPI_InitStructure);
 }
@@ -57,15 +57,15 @@ void Init_SPI1(void)
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_SPI1, ENABLE);
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
 
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource5, GPIO_AF_SPI1); // PA5å¤ç”¨ä¸º SPI1
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource6, GPIO_AF_SPI1); // PA6å¤ç”¨ä¸º SPI1
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource7, GPIO_AF_SPI1); // PA7å¤ç”¨ä¸º SPI1
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource5, GPIO_AF_SPI1); // PA5¸´ÓÃÎª SPI1
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource6, GPIO_AF_SPI1); // PA6¸´ÓÃÎª SPI1
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource7, GPIO_AF_SPI1); // PA7¸´ÓÃÎª SPI1
 
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_5 | GPIO_Pin_6 | GPIO_Pin_7;
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //å¤ç”¨åŠŸèƒ½
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //æ¨æŒ½è¾“å‡º
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //¸´ÓÃ¹¦ÄÜ
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //ÍÆÍìÊä³ö
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ä¸Šæ‹‰
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ÉÏÀ­
 
 	GPIO_Init(GPIOA, &GPIO_InitStructure);
 
@@ -78,11 +78,11 @@ void Init_SPI1(void)
 
 uint8_t SPI1_RW_Byte(uint8_t byte)
 {
-	/*ç­‰å¾…å‘é€å¯„å­˜å™¨ç©º*/
+	/*µÈ´ı·¢ËÍ¼Ä´æÆ÷¿Õ*/
 	while (SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_TXE) == RESET)
 		;
-	SPI_I2S_SendData(SPI1, byte); //å‘é€ä¸€ä¸ªå­—èŠ‚
-	/* ç­‰å¾…æ¥æ”¶å¯„å­˜å™¨æœ‰æ•ˆ*/
+	SPI_I2S_SendData(SPI1, byte); //·¢ËÍÒ»¸ö×Ö½Ú
+	/* µÈ´ı½ÓÊÕ¼Ä´æÆ÷ÓĞĞ§*/
 	while (SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_RXNE) == RESET)
 		;
 	return SPI_I2S_ReceiveData(SPI1);
@@ -95,15 +95,15 @@ void Init_SPI2(void)
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_SPI2, ENABLE);
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);
 
-	GPIO_PinAFConfig(GPIOB, GPIO_PinSource13, GPIO_AF_SPI1); // PB13å¤ç”¨ä¸º SPI2
-	GPIO_PinAFConfig(GPIOB, GPIO_PinSource14, GPIO_AF_SPI1); // PB14å¤ç”¨ä¸º SPI2
-	GPIO_PinAFConfig(GPIOB, GPIO_PinSource15, GPIO_AF_SPI1); // PB15å¤ç”¨ä¸º SPI2
+	GPIO_PinAFConfig(GPIOB, GPIO_PinSource13, GPIO_AF_SPI1); // PB13¸´ÓÃÎª SPI2
+	GPIO_PinAFConfig(GPIOB, GPIO_PinSource14, GPIO_AF_SPI1); // PB14¸´ÓÃÎª SPI2
+	GPIO_PinAFConfig(GPIOB, GPIO_PinSource15, GPIO_AF_SPI1); // PB15¸´ÓÃÎª SPI2
 
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_13 | GPIO_Pin_14 | GPIO_Pin_15;
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //å¤ç”¨åŠŸèƒ½
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //æ¨æŒ½è¾“å‡º
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;	   //¸´ÓÃ¹¦ÄÜ
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;	   //ÍÆÍìÊä³ö
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ä¸Šæ‹‰
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;	   //ÉÏÀ­
 	GPIO_Init(GPIOB, &GPIO_InitStructure);
 
 	//	GPIO_InitStructure.GPIO_Pin =  GPIO_Pin_14;
@@ -118,11 +118,11 @@ void Init_SPI2(void)
 
 uint8_t SPI2_RW_Byte(uint8_t byte)
 {
-	/*ç­‰å¾…å‘é€å¯„å­˜å™¨ç©º*/
+	/*µÈ´ı·¢ËÍ¼Ä´æÆ÷¿Õ*/
 	while (SPI_I2S_GetFlagStatus(SPI2, SPI_I2S_FLAG_TXE) == RESET)
 		;
-	SPI_I2S_SendData(SPI2, byte); //å‘é€ä¸€ä¸ªå­—èŠ‚
-	/* ç­‰å¾…æ¥æ”¶å¯„å­˜å™¨æœ‰æ•ˆ*/
+	SPI_I2S_SendData(SPI2, byte); //·¢ËÍÒ»¸ö×Ö½Ú
+	/* µÈ´ı½ÓÊÕ¼Ä´æÆ÷ÓĞĞ§*/
 	while (SPI_I2S_GetFlagStatus(SPI2, SPI_I2S_FLAG_RXNE) == RESET)
 		;
 	return SPI_I2S_ReceiveData(SPI2);

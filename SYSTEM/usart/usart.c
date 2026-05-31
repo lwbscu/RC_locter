@@ -1,8 +1,8 @@
 #include "sys.h"
 #include "usart.h"
-//å¦‚æœä½¿ç”¨ucos,åˆ™åŒ…æ‹¬ä¸‹é¢çš„å¤´æ–‡ä»¶å³å¯.
+//Èç¹ûÊ¹ÓÃucos,Ôò°üÀ¨ÏÂÃæµÄÍ·ÎÄ¼ş¼´¿É.
 #if SYSTEM_SUPPORT_OS
-#include "includes.h" //ucos ä½¿ç”¨
+#include "includes.h" //ucos Ê¹ÓÃ
 #endif
 uint8_t USART1_DMA_TX_BUFFER[USART1_DMA_SEND_LEN];
 
@@ -15,8 +15,8 @@ volatile float lidar_y = 0.0f;
 volatile float lidar_yaw = 0.0f;
 
 static uint8_t USART1_ParsePacket(uint8_t data);
-//åŠ å…¥ä»¥ä¸‹ä»£ç ,æ”¯æŒprintfå‡½æ•°,è€Œä¸éœ€è¦é€‰æ‹©use MicroLIB
-//usart1ç”¨äºç»™åˆ†æ§ä¼ å®šä½æ•°æ®ï¼›usart3ç”¨äºç»™vofaä¼ è°ƒè¯•æ•°æ®
+//¼ÓÈëÒÔÏÂ´úÂë,Ö§³Öprintfº¯Êı,¶ø²»ĞèÒªÑ¡Ôñuse MicroLIB
+//usart1ÓÃÓÚ¸ø·Ö¿Ø´«¶¨Î»Êı¾İ£»usart3ÓÃÓÚ¸øvofa´«µ÷ÊÔÊı¾İ
 #if 1
 #include <stdarg.h>
 #include <string.h>
@@ -120,39 +120,39 @@ static uint8_t USART1_ParsePacket(uint8_t data)
 
 void UASRT1_Init(u32 bound)
 {
-	// GPIOç«¯å£è®¾ç½®
+	// GPIO¶Ë¿ÚÉèÖÃ
 	GPIO_InitTypeDef GPIO_InitStructure;
 	USART_InitTypeDef USART_InitStructure;
 	NVIC_InitTypeDef NVIC_InitStructure;
 	DMA_InitTypeDef DMA_InitStructure;
 
-	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);  //ä½¿èƒ½GPIOAæ—¶é’Ÿ
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE); //ä½¿èƒ½USART1æ—¶é’Ÿ
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);  //Ê¹ÄÜGPIOAÊ±ÖÓ
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE); //Ê¹ÄÜUSART1Ê±ÖÓ
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2, ENABLE);
 
-	//ä¸²å£1å¯¹åº”å¼•è„šå¤ç”¨æ˜ å°„
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource9, GPIO_AF_USART1);  // GPIOA9å¤ç”¨ä¸ºUSART1
-	GPIO_PinAFConfig(GPIOA, GPIO_PinSource10, GPIO_AF_USART1); // GPIOA10å¤ç”¨ä¸ºUSART1
+	//´®¿Ú1¶ÔÓ¦Òı½Å¸´ÓÃÓ³Éä
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource9, GPIO_AF_USART1);  // GPIOA9¸´ÓÃÎªUSART1
+	GPIO_PinAFConfig(GPIOA, GPIO_PinSource10, GPIO_AF_USART1); // GPIOA10¸´ÓÃÎªUSART1
 
-	// DMAé…ç½®
+	// DMAÅäÖÃ
 	DMA_DeInit(DMA2_Stream7);
 	while (DMA_GetCmdStatus(DMA2_Stream7) != DISABLE)
 	{
-	}																	   //ç­‰å¾…DMAå¯é…ç½®
-	DMA_InitStructure.DMA_Channel = DMA_Channel_4;						   /* é…ç½®DMAé€šé“ */
-	DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)(&(USART1->DR));  /* å¤–è®¾ */
-	DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)USART1_DMA_TX_BUFFER;/* æºçš„æ•°æ®*/
-	DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;				   /* æ–¹å‘ */
-	DMA_InitStructure.DMA_BufferSize = USART1_DMA_SEND_LEN;				   /* é•¿åº¦ */
-	DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;	   /* å¤–è®¾åœ°å€æ˜¯å¦è‡ªå¢ */
-	DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;				   /* å†…å­˜åœ°å€æ˜¯å¦è‡ªå¢ */
-	DMA_InitStructure.DMA_PeripheralDataSize = DMA_MemoryDataSize_Byte;	   /* ç›®çš„æ•°æ®å¸¦å®½ */
-	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;		   /* æºæ•°æ®å®½åº¦ */
-	DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;						   /* å•æ¬¡ä¼ è¾“æ¨¡å¼/å¾ªç¯ä¼ è¾“æ¨¡å¼ */
-	DMA_InitStructure.DMA_Priority = DMA_Priority_High;					   /* DMAä¼˜å…ˆçº§ */
-	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable;				   /* FIFOæ¨¡å¼/ç›´æ¥æ¨¡å¼ */
-	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;		   /* FIFOå¤§å° */
-	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;			   /* å•æ¬¡ä¼ è¾“ */
+	}																	   //µÈ´ıDMA¿ÉÅäÖÃ
+	DMA_InitStructure.DMA_Channel = DMA_Channel_4;						   /* ÅäÖÃDMAÍ¨µÀ */
+	DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)(&(USART1->DR));  /* ÍâÉè */
+	DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)USART1_DMA_TX_BUFFER;/* Ô´µÄÊı¾İ*/
+	DMA_InitStructure.DMA_DIR = DMA_DIR_MemoryToPeripheral;				   /* ·½Ïò */
+	DMA_InitStructure.DMA_BufferSize = USART1_DMA_SEND_LEN;				   /* ³¤¶È */
+	DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;	   /* ÍâÉèµØÖ·ÊÇ·ñ×ÔÔö */
+	DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;				   /* ÄÚ´æµØÖ·ÊÇ·ñ×ÔÔö */
+	DMA_InitStructure.DMA_PeripheralDataSize = DMA_MemoryDataSize_Byte;	   /* Ä¿µÄÊı¾İ´ø¿í */
+	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;		   /* Ô´Êı¾İ¿í¶È */
+	DMA_InitStructure.DMA_Mode = DMA_Mode_Normal;						   /* µ¥´Î´«ÊäÄ£Ê½/Ñ­»·´«ÊäÄ£Ê½ */
+	DMA_InitStructure.DMA_Priority = DMA_Priority_High;					   /* DMAÓÅÏÈ¼¶ */
+	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable;				   /* FIFOÄ£Ê½/Ö±½ÓÄ£Ê½ */
+	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_Full;		   /* FIFO´óĞ¡ */
+	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;			   /* µ¥´Î´«Êä */
 	DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;
 	DMA_Init(DMA2_Stream7, &DMA_InitStructure);
 
@@ -160,47 +160,47 @@ void UASRT1_Init(u32 bound)
 	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1;
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 1;
 	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-	NVIC_Init(&NVIC_InitStructure);				 //æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–VICå¯„å­˜å™¨ã€
-	DMA_ClearFlag(DMA2_Stream7, DMA_FLAG_TCIF7); //æ¸…é™¤ä¼ è¾“å®Œæˆä¸­æ–­
+	NVIC_Init(&NVIC_InitStructure);				 //¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯VIC¼Ä´æÆ÷¡¢
+	DMA_ClearFlag(DMA2_Stream7, DMA_FLAG_TCIF7); //Çå³ı´«ÊäÍê³ÉÖĞ¶Ï
 	DMA_ITConfig(DMA2_Stream7, DMA_IT_TE | DMA_IT_TC, ENABLE);
-	USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE); //ä½¿èƒ½ä¸²å£1çš„DMAå‘é€
+	USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE); //Ê¹ÄÜ´®¿Ú1µÄDMA·¢ËÍ
 
-	// USART1ç«¯å£é…ç½®
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_9 | GPIO_Pin_10; // GPIOA9ä¸GPIOA10
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;			//å¤ç”¨åŠŸèƒ½
-	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;		//é€Ÿåº¦50MHz
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;			//æ¨æŒ½å¤ç”¨è¾“å‡º
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;			//ä¸Šæ‹‰
-	GPIO_Init(GPIOA, &GPIO_InitStructure);					//åˆå§‹åŒ–PA9ï¼ŒPA10
+	// USART1¶Ë¿ÚÅäÖÃ
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_9 | GPIO_Pin_10; // GPIOA9ÓëGPIOA10
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;			//¸´ÓÃ¹¦ÄÜ
+	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;		//ËÙ¶È50MHz
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;			//ÍÆÍì¸´ÓÃÊä³ö
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;			//ÉÏÀ­
+	GPIO_Init(GPIOA, &GPIO_InitStructure);					//³õÊ¼»¯PA9£¬PA10
 
-	// USART1 åˆå§‹åŒ–è®¾ç½®
-	USART_InitStructure.USART_BaudRate = bound;										//æ³¢ç‰¹ç‡è®¾ç½®
-	USART_InitStructure.USART_WordLength = USART_WordLength_8b;						//å­—é•¿ä¸º8ä½æ•°æ®æ ¼å¼
-	USART_InitStructure.USART_StopBits = USART_StopBits_1;							//ä¸€ä¸ªåœæ­¢ä½
-	USART_InitStructure.USART_Parity = USART_Parity_No;								//æ— å¥‡å¶æ ¡éªŒä½
-	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None; //æ— ç¡¬ä»¶æ•°æ®æµæ§åˆ¶
-	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;					//æ”¶å‘æ¨¡å¼
-	USART_Init(USART1, &USART_InitStructure);										//åˆå§‹åŒ–ä¸²å£1
-	USART_Cmd(USART1, ENABLE);														//ä½¿èƒ½ä¸²å£1
+	// USART1 ³õÊ¼»¯ÉèÖÃ
+	USART_InitStructure.USART_BaudRate = bound;										//²¨ÌØÂÊÉèÖÃ
+	USART_InitStructure.USART_WordLength = USART_WordLength_8b;						//×Ö³¤Îª8Î»Êı¾İ¸ñÊ½
+	USART_InitStructure.USART_StopBits = USART_StopBits_1;							//Ò»¸öÍ£Ö¹Î»
+	USART_InitStructure.USART_Parity = USART_Parity_No;								//ÎŞÆæÅ¼Ğ£ÑéÎ»
+	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None; //ÎŞÓ²¼şÊı¾İÁ÷¿ØÖÆ
+	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;					//ÊÕ·¢Ä£Ê½
+	USART_Init(USART1, &USART_InitStructure);										//³õÊ¼»¯´®¿Ú1
+	USART_Cmd(USART1, ENABLE);														//Ê¹ÄÜ´®¿Ú1
 
 	USART_ITConfig(USART1, USART_IT_TC, ENABLE);
 	USART_ClearFlag(USART1, USART_FLAG_TC);
 	
 	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
 
-	// Usart1 NVIC é…ç½®
-	NVIC_InitStructure.NVIC_IRQChannel = USART1_IRQn;		  //ä¸²å£1ä¸­æ–­é€šé“
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; //æŠ¢å ä¼˜å…ˆçº§3
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;		  //å­ä¼˜å…ˆçº§3
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  // IRQé€šé“ä½¿èƒ½
-	NVIC_Init(&NVIC_InitStructure);							  //æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–VICå¯„å­˜å™¨ã€
+	// Usart1 NVIC ÅäÖÃ
+	NVIC_InitStructure.NVIC_IRQChannel = USART1_IRQn;		  //´®¿Ú1ÖĞ¶ÏÍ¨µÀ
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; //ÇÀÕ¼ÓÅÏÈ¼¶3
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;		  //×ÓÓÅÏÈ¼¶3
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  // IRQÍ¨µÀÊ¹ÄÜ
+	NVIC_Init(&NVIC_InitStructure);							  //¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯VIC¼Ä´æÆ÷¡¢
 }
 
 void UASRT1_DMA_TX(void)
 {
-	/* ç­‰å¾…ç©ºé—² */
+	/* µÈ´ı¿ÕÏĞ */
 	if (UART1_Use_DMA_Tx_Flag == 0)
-	/* å¤åˆ¶æ•°æ® */
+	/* ¸´ÖÆÊı¾İ */
 	{
 		DMA_ClearFlag(DMA2_Stream7, DMA_FLAG_TCIF7);
 		DMA_SetCurrDataCounter(DMA2_Stream7, USART1_DMA_SEND_LEN);
@@ -214,33 +214,33 @@ void UASRT1_DMA_TX(void)
 
 void USART3_Init(u32 bound)
 {
-	// GPIOç«¯å£è®¾ç½®
+	// GPIO¶Ë¿ÚÉèÖÃ
 	GPIO_InitTypeDef GPIO_InitStructure;
 	USART_InitTypeDef USART_InitStructure;
 	NVIC_InitTypeDef NVIC_InitStructure;
 
-	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);  //ä½¿èƒ½GPIOAæ—¶é’Ÿ
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART3, ENABLE); //ä½¿èƒ½USARTæ—¶é’Ÿ
+	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOC, ENABLE);  //Ê¹ÄÜGPIOAÊ±ÖÓ
+	RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART3, ENABLE); //Ê¹ÄÜUSARTÊ±ÖÓ
 
-	//ä¸²å£3å¯¹åº”å¼•è„šå¤ç”¨æ˜ å°„
-	GPIO_PinAFConfig(GPIOC, GPIO_PinSource10, GPIO_AF_USART3); // GPIOC10å¤ç”¨ä¸ºUSART3
-	GPIO_PinAFConfig(GPIOC, GPIO_PinSource11, GPIO_AF_USART3); // GPIOC11å¤ç”¨ä¸ºUSART3
+	//´®¿Ú3¶ÔÓ¦Òı½Å¸´ÓÃÓ³Éä
+	GPIO_PinAFConfig(GPIOC, GPIO_PinSource10, GPIO_AF_USART3); // GPIOC10¸´ÓÃÎªUSART3
+	GPIO_PinAFConfig(GPIOC, GPIO_PinSource11, GPIO_AF_USART3); // GPIOC11¸´ÓÃÎªUSART3
 
-	// USART3ç«¯å£é…ç½®
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_10; // GPIOC11ä¸GPIOC10
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;			 //å¤ç”¨åŠŸèƒ½
-	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;		 //é€Ÿåº¦50MHz
-	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;			 //æ¨æŒ½å¤ç”¨è¾“å‡º
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;			 //ä¸Šæ‹‰
-	GPIO_Init(GPIOC, &GPIO_InitStructure);					 //åˆå§‹åŒ–PC10ï¼ŒPC11
+	// USART3¶Ë¿ÚÅäÖÃ
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_10; // GPIOC11ÓëGPIOC10
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;			 //¸´ÓÃ¹¦ÄÜ
+	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;		 //ËÙ¶È50MHz
+	GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;			 //ÍÆÍì¸´ÓÃÊä³ö
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;			 //ÉÏÀ­
+	GPIO_Init(GPIOC, &GPIO_InitStructure);					 //³õÊ¼»¯PC10£¬PC11
 
-	// USART3 åˆå§‹åŒ–è®¾ç½®
-	USART_InitStructure.USART_BaudRate = bound;										//æ³¢ç‰¹ç‡è®¾ç½®
-	USART_InitStructure.USART_WordLength = USART_WordLength_8b;						//å­—é•¿ä¸º8ä½æ•°æ®æ ¼å¼
-	USART_InitStructure.USART_StopBits = USART_StopBits_1;							//ä¸€ä¸ªåœæ­¢ä½
-	USART_InitStructure.USART_Parity = USART_Parity_No;								//æ— å¥‡å¶æ ¡éªŒä½
-	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None; //æ— ç¡¬ä»¶æ•°æ®æµæ§åˆ¶
-	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;					//æ”¶å‘æ¨¡å¼
+	// USART3 ³õÊ¼»¯ÉèÖÃ
+	USART_InitStructure.USART_BaudRate = bound;										//²¨ÌØÂÊÉèÖÃ
+	USART_InitStructure.USART_WordLength = USART_WordLength_8b;						//×Ö³¤Îª8Î»Êı¾İ¸ñÊ½
+	USART_InitStructure.USART_StopBits = USART_StopBits_1;							//Ò»¸öÍ£Ö¹Î»
+	USART_InitStructure.USART_Parity = USART_Parity_No;								//ÎŞÆæÅ¼Ğ£ÑéÎ»
+	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None; //ÎŞÓ²¼şÊı¾İÁ÷¿ØÖÆ
+	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;					//ÊÕ·¢Ä£Ê½
 	USART_Init(USART3, &USART_InitStructure);
 
 	USART_Cmd(USART3, ENABLE);
@@ -248,26 +248,26 @@ void USART3_Init(u32 bound)
 	USART_ClearFlag(USART3, USART_FLAG_TC);
 	USART_ITConfig(USART3, USART_IT_RXNE, ENABLE);
 
-	// Usart3 NVIC é…ç½®
-	NVIC_InitStructure.NVIC_IRQChannel = USART3_IRQn;		  //ä¸²å£3ä¸­æ–­é€šé“
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; //æŠ¢å ä¼˜å…ˆçº§3
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;		  //å­ä¼˜å…ˆçº§3
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  // IRQé€šé“ä½¿èƒ½
-	NVIC_Init(&NVIC_InitStructure);							  //æ ¹æ®æŒ‡å®šçš„å‚æ•°åˆå§‹åŒ–VICå¯„å­˜å™¨ã€
+	// Usart3 NVIC ÅäÖÃ
+	NVIC_InitStructure.NVIC_IRQChannel = USART3_IRQn;		  //´®¿Ú3ÖĞ¶ÏÍ¨µÀ
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; //ÇÀÕ¼ÓÅÏÈ¼¶3
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;		  //×ÓÓÅÏÈ¼¶3
+	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;			  // IRQÍ¨µÀÊ¹ÄÜ
+	NVIC_Init(&NVIC_InitStructure);							  //¸ù¾İÖ¸¶¨µÄ²ÎÊı³õÊ¼»¯VIC¼Ä´æÆ÷¡¢
 }
 
-void USART1_IRQHandler(void) //ä¸²å£1ä¸­æ–­æœåŠ¡ç¨‹åº
+void USART1_IRQHandler(void) //´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
 {
 	u8 Res = 0;
-#if SYSTEM_SUPPORT_OS //ä½¿ç”¨UCOSæ“ä½œç³»ç»Ÿ
+#if SYSTEM_SUPPORT_OS //Ê¹ÓÃUCOS²Ù×÷ÏµÍ³
 	OSIntEnter();
 #endif
 	{
 		if (USART_GetITStatus(USART1, USART_IT_TXE) == RESET)
 		{
-			/* å…³é—­å‘é€å®Œæˆä¸­æ–­  */
+			/* ¹Ø±Õ·¢ËÍÍê³ÉÖĞ¶Ï  */
 			USART_ITConfig(USART1, USART_IT_TC, DISABLE);
-			/* å‘é€å®Œæˆ  */
+			/* ·¢ËÍÍê³É  */
 			UART1_Use_DMA_Tx_Flag = 0;
 		}
 		
@@ -282,7 +282,7 @@ void USART1_IRQHandler(void) //ä¸²å£1ä¸­æ–­æœåŠ¡ç¨‹åº
 		}
 	}
 #if SYSTEM_SUPPORT_OS
-	OSIntExit(); //é€€å‡ºä¸­æ–­
+	OSIntExit(); //ÍË³öÖĞ¶Ï
 #endif
 }
 
@@ -313,7 +313,7 @@ void DMA2_Stream7_IRQHandler(void)
 {
 	if (DMA_GetITStatus(DMA2_Stream7, DMA_IT_TCIF7) != RESET)
 	{
-		/* æ¸…é™¤æ ‡å¿—ä½ */
+		/* Çå³ı±êÖ¾Î» */
 		DMA_ClearFlag(DMA2_Stream7, DMA_IT_TCIF7);
 		USART_ITConfig(USART1, USART_IT_TC, ENABLE);
 	}

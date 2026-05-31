@@ -1,11 +1,11 @@
 #include "encoder.h"
 
-#define ENCODER_TIM_PERIOD (u16)(0xFFFF) // ä¸å¯å¤§äº65535 å› ä¸ºF4çš„å®šæ—¶å™¨æ˜¯16ä½çš„
+#define ENCODER_TIM_PERIOD (u16)(0xFFFF) // ²»¿É´óÓÚ65535 ÒòÎªF4µÄ¶¨Ê±Æ÷ÊÇ16Î»µÄ
 
 /**************************************************************************
-å‡½æ•°åŠŸèƒ½ï¼šæŠŠTIM2åˆå§‹åŒ–ä¸ºç¼–ç å™¨æ¥å£æ¨¡å¼
-å…¥å£å‚æ•°ï¼šæ— 
-è¿”å›  å€¼ï¼šæ— 
+º¯Êı¹¦ÄÜ£º°ÑTIM2³õÊ¼»¯Îª±àÂëÆ÷½Ó¿ÚÄ£Ê½
+Èë¿Ú²ÎÊı£ºÎŞ
+·µ»Ø  Öµ£ºÎŞ
 **************************************************************************/
 void Encoder_Init_TIM2(void)
 {
@@ -15,44 +15,44 @@ void Encoder_Init_TIM2(void)
 #endif
     TIM_ICInitTypeDef TIM_ICInitStructure;
     GPIO_InitTypeDef GPIO_InitStructure;
-    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);  // ä½¿èƒ½å®šæ—¶å™¨4çš„æ—¶é’Ÿ
-    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE); // ä½¿èƒ½PBç«¯å£æ—¶é’Ÿ
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);  // Ê¹ÄÜ¶¨Ê±Æ÷4µÄÊ±ÖÓ
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE); // Ê¹ÄÜPB¶Ë¿ÚÊ±ÖÓ
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
 
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource0, GPIO_AF_TIM2);
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource1, GPIO_AF_TIM2);
 
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0; // ç«¯å£é…ç½®
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0; // ¶Ë¿ÚÅäÖÃ
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
-    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ä¸Šæ‹‰
+    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ÉÏÀ­
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-    GPIO_Init(GPIOA, &GPIO_InitStructure);             // æ ¹æ®è®¾å®šå‚æ•°åˆå§‹åŒ–GPIOB
+    GPIO_Init(GPIOA, &GPIO_InitStructure);             // ¸ù¾İÉè¶¨²ÎÊı³õÊ¼»¯GPIOB
 
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1; // ç«¯å£é…ç½®
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1; // ¶Ë¿ÚÅäÖÃ
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
-    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ä¸Šæ‹‰
+    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ÉÏÀ­
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-    GPIO_Init(GPIOA, &GPIO_InitStructure);             // æ ¹æ®è®¾å®šå‚æ•°åˆå§‹åŒ–GPIOB
+    GPIO_Init(GPIOA, &GPIO_InitStructure);             // ¸ù¾İÉè¶¨²ÎÊı³õÊ¼»¯GPIOB
 
     TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
-    TIM_TimeBaseStructure.TIM_Prescaler = 0x0;                  // é¢„åˆ†é¢‘å™¨
-    TIM_TimeBaseStructure.TIM_Period = ENCODER_TIM_PERIOD;      // è®¾å®šè®¡æ•°å™¨è‡ªåŠ¨é‡è£…å€¼
-    TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;     // é€‰æ‹©æ—¶é’Ÿåˆ†é¢‘ï¼šä¸åˆ†é¢‘
-    TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; ////TIMå‘ä¸Šè®¡æ•°
+    TIM_TimeBaseStructure.TIM_Prescaler = 0x0;                  // Ô¤·ÖÆµÆ÷
+    TIM_TimeBaseStructure.TIM_Period = ENCODER_TIM_PERIOD;      // Éè¶¨¼ÆÊıÆ÷×Ô¶¯ÖØ×°Öµ
+    TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;     // Ñ¡ÔñÊ±ÖÓ·ÖÆµ£º²»·ÖÆµ
+    TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; ////TIMÏòÉÏ¼ÆÊı
     TIM_TimeBaseInit(TIM2, &TIM_TimeBaseStructure);
-    TIM_EncoderInterfaceConfig(TIM2, TIM_EncoderMode_TI12, TIM_ICPolarity_Rising, TIM_ICPolarity_Falling); // ä½¿ç”¨ç¼–ç å™¨æ¨¡å¼3
+    TIM_EncoderInterfaceConfig(TIM2, TIM_EncoderMode_TI12, TIM_ICPolarity_Rising, TIM_ICPolarity_Falling); // Ê¹ÓÃ±àÂëÆ÷Ä£Ê½3
     TIM_ICStructInit(&TIM_ICInitStructure);
     TIM_ICInitStructure.TIM_ICFilter = 10;
     TIM_ICInit(TIM2, &TIM_ICInitStructure);
-    TIM_ClearFlag(TIM2, TIM_FLAG_Update); // æ¸…é™¤TIMçš„æ›´æ–°æ ‡å¿—ä½
+    TIM_ClearFlag(TIM2, TIM_FLAG_Update); // Çå³ıTIMµÄ¸üĞÂ±êÖ¾Î»
 #if ENCODER_TIMER_IT_ENABLE
     TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
 
-    NVIC_InitStructure.NVIC_IRQChannel = TIM2_IRQn;           // TIM3ä¸­æ–­
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3; // å…ˆå ä¼˜å…ˆçº§0çº§
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;        // ä»ä¼˜å…ˆçº§3çº§
-    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;           // IRQé€šé“è¢«ä½¿èƒ½
+    NVIC_InitStructure.NVIC_IRQChannel = TIM2_IRQn;           // TIM3ÖĞ¶Ï
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 3; // ÏÈÕ¼ÓÅÏÈ¼¶0¼¶
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;        // ´ÓÓÅÏÈ¼¶3¼¶
+    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;           // IRQÍ¨µÀ±»Ê¹ÄÜ
     NVIC_Init(&NVIC_InitStructure);
 #endif
     TIM_SetCounter(TIM2, 0x8000);
@@ -67,35 +67,35 @@ void Encoder_Init_TIM4(void)
 #endif
     TIM_ICInitTypeDef TIM_ICInitStructure;
     GPIO_InitTypeDef GPIO_InitStructure;
-    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM4, ENABLE);  // ä½¿èƒ½å®šæ—¶å™¨4çš„æ—¶é’Ÿ
-    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE); // ä½¿èƒ½PBç«¯å£æ—¶é’Ÿ
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM4, ENABLE);  // Ê¹ÄÜ¶¨Ê±Æ÷4µÄÊ±ÖÓ
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE); // Ê¹ÄÜPB¶Ë¿ÚÊ±ÖÓ
 
     GPIO_PinAFConfig(GPIOB, GPIO_PinSource6, GPIO_AF_TIM4);
     GPIO_PinAFConfig(GPIOB, GPIO_PinSource7, GPIO_AF_TIM4);
 
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_6 | GPIO_Pin_7; // ç«¯å£é…ç½®
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_6 | GPIO_Pin_7; // ¶Ë¿ÚÅäÖÃ
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
-    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ä¸Šæ‹‰
+    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;       // ÉÏÀ­
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_100MHz; // 100MHz
-    GPIO_Init(GPIOB, &GPIO_InitStructure);             // æ ¹æ®è®¾å®šå‚æ•°åˆå§‹åŒ–GPIOB
+    GPIO_Init(GPIOB, &GPIO_InitStructure);             // ¸ù¾İÉè¶¨²ÎÊı³õÊ¼»¯GPIOB
 
     TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
-    TIM_TimeBaseStructure.TIM_Prescaler = 0x0;                  // é¢„åˆ†é¢‘å™¨
-    TIM_TimeBaseStructure.TIM_Period = ENCODER_TIM_PERIOD;      // è®¾å®šè®¡æ•°å™¨è‡ªåŠ¨é‡è£…å€¼
-    TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;     // é€‰æ‹©æ—¶é’Ÿåˆ†é¢‘ï¼šä¸åˆ†é¢‘
-    TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; ////TIMå‘ä¸Šè®¡æ•°
+    TIM_TimeBaseStructure.TIM_Prescaler = 0x0;                  // Ô¤·ÖÆµÆ÷
+    TIM_TimeBaseStructure.TIM_Period = ENCODER_TIM_PERIOD;      // Éè¶¨¼ÆÊıÆ÷×Ô¶¯ÖØ×°Öµ
+    TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;     // Ñ¡ÔñÊ±ÖÓ·ÖÆµ£º²»·ÖÆµ
+    TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up; ////TIMÏòÉÏ¼ÆÊı
     TIM_TimeBaseInit(TIM4, &TIM_TimeBaseStructure);
-    TIM_EncoderInterfaceConfig(TIM4, TIM_EncoderMode_TI12, TIM_ICPolarity_Falling, TIM_ICPolarity_Falling); // ä½¿ç”¨ç¼–ç å™¨æ¨¡å¼3
+    TIM_EncoderInterfaceConfig(TIM4, TIM_EncoderMode_TI12, TIM_ICPolarity_Falling, TIM_ICPolarity_Falling); // Ê¹ÓÃ±àÂëÆ÷Ä£Ê½3
     TIM_ICStructInit(&TIM_ICInitStructure);
     TIM_ICInitStructure.TIM_ICFilter = 10;
     TIM_ICInit(TIM4, &TIM_ICInitStructure);
-    TIM_ClearFlag(TIM4, TIM_FLAG_Update); // æ¸…é™¤TIMçš„æ›´æ–°æ ‡å¿—ä½
+    TIM_ClearFlag(TIM4, TIM_FLAG_Update); // Çå³ıTIMµÄ¸üĞÂ±êÖ¾Î»
 #if ENCODER_TIMER_IT_ENABLE
     TIM_ITConfig(TIM4, TIM_IT_Update, ENABLE);
-    NVIC_InitStructure.NVIC_IRQChannel = TIM4_IRQn;           // TIM4ä¸­æ–­
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; // å…ˆå ä¼˜å…ˆçº§0çº§
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;        // ä»ä¼˜å…ˆçº§3çº§
-    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;           // IRQé€šé“è¢«ä½¿èƒ½
+    NVIC_InitStructure.NVIC_IRQChannel = TIM4_IRQn;           // TIM4ÖĞ¶Ï
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0; // ÏÈÕ¼ÓÅÏÈ¼¶0¼¶
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;        // ´ÓÓÅÏÈ¼¶3¼¶
+    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;           // IRQÍ¨µÀ±»Ê¹ÄÜ
     NVIC_Init(&NVIC_InitStructure);
 #endif
     TIM_SetCounter(TIM4, 0x8000);
@@ -103,40 +103,40 @@ void Encoder_Init_TIM4(void)
 }
 
 /**************************************************************************
-å‡½æ•°åŠŸèƒ½ï¼šTIM2ä¸­æ–­æœåŠ¡å‡½æ•°
-å…¥å£å‚æ•°ï¼šæ— 
-è¿”å›  å€¼ï¼šæ— 
+º¯Êı¹¦ÄÜ£ºTIM2ÖĞ¶Ï·şÎñº¯Êı
+Èë¿Ú²ÎÊı£ºÎŞ
+·µ»Ø  Öµ£ºÎŞ
 **************************************************************************/
 #if ENCODER_TIMER_IT_ENABLE
 void TIM2_IRQHandler(void)
 {
-    if (TIM_GetITStatus(TIM2, TIM_IT_Update) != RESET) // æ£€æŸ¥æŒ‡å®šçš„TIMä¸­æ–­å‘ç”Ÿä¸å¦:TIM ä¸­æ–­æº
+    if (TIM_GetITStatus(TIM2, TIM_IT_Update) != RESET) // ¼ì²éÖ¸¶¨µÄTIMÖĞ¶Ï·¢ÉúÓë·ñ:TIM ÖĞ¶ÏÔ´
     {
-        TIM_ClearITPendingBit(TIM2, TIM_IT_Update); // æ¸…é™¤TIMxçš„ä¸­æ–­å¾…å¤„ç†ä½:TIM ä¸­æ–­æº
+        TIM_ClearITPendingBit(TIM2, TIM_IT_Update); // Çå³ıTIMxµÄÖĞ¶Ï´ı´¦ÀíÎ»:TIM ÖĞ¶ÏÔ´
     }
 }
 #endif
 /**************************************************************************
-å‡½æ•°åŠŸèƒ½ï¼šTIM4ä¸­æ–­æœåŠ¡å‡½æ•°
-å…¥å£å‚æ•°ï¼šæ— 
-è¿”å›  å€¼ï¼šæ— 
+º¯Êı¹¦ÄÜ£ºTIM4ÖĞ¶Ï·şÎñº¯Êı
+Èë¿Ú²ÎÊı£ºÎŞ
+·µ»Ø  Öµ£ºÎŞ
 **************************************************************************/
 #if ENCODER_TIMER_IT_ENABLE
 void TIM4_IRQHandler(void)
 {
-    if (TIM_GetITStatus(TIM4, TIM_IT_Update) != RESET) // æ£€æŸ¥æŒ‡å®šçš„TIMä¸­æ–­å‘ç”Ÿä¸å¦:TIM ä¸­æ–­æº
+    if (TIM_GetITStatus(TIM4, TIM_IT_Update) != RESET) // ¼ì²éÖ¸¶¨µÄTIMÖĞ¶Ï·¢ÉúÓë·ñ:TIM ÖĞ¶ÏÔ´
     {
-        TIM_ClearITPendingBit(TIM4, TIM_IT_Update); // æ¸…é™¤TIMxçš„ä¸­æ–­å¾…å¤„ç†ä½:TIM ä¸­æ–­æº
+        TIM_ClearITPendingBit(TIM4, TIM_IT_Update); // Çå³ıTIMxµÄÖĞ¶Ï´ı´¦ÀíÎ»:TIM ÖĞ¶ÏÔ´
     }
 }
 #endif
 
 /*******************************************************************************
-** å‡½æ•°åç§°: TIM2_Encoder_Read
-** åŠŸèƒ½æè¿°: é‡‡é›†ç¼–ç å™¨è®¡æ•°å€¼
-** å‚æ•°è¯´æ˜: None
-** è¿”å›è¯´æ˜: å½“å‰ç¼–ç å™¨è®¡æ•°å€¼
-** åˆ›å»ºäººå‘˜: RC
+** º¯ÊıÃû³Æ: TIM2_Encoder_Read
+** ¹¦ÄÜÃèÊö: ²É¼¯±àÂëÆ÷¼ÆÊıÖµ
+** ²ÎÊıËµÃ÷: None
+** ·µ»ØËµÃ÷: µ±Ç°±àÂëÆ÷¼ÆÊıÖµ
+** ´´½¨ÈËÔ±: RC
 ********************************************************************************/
 int TIM2_Encoder_Read(void)
 {
@@ -147,11 +147,11 @@ int TIM2_Encoder_Read(void)
 }
 
 /*******************************************************************************
-** å‡½æ•°åç§°: TIM4_Encoder_Read
-** åŠŸèƒ½æè¿°: é‡‡é›†ç¼–ç å™¨è®¡æ•°å€¼
-** å‚æ•°è¯´æ˜: None
-** è¿”å›è¯´æ˜: å½“å‰ç¼–ç å™¨è®¡æ•°å€¼
-** åˆ›å»ºäººå‘˜: RC
+** º¯ÊıÃû³Æ: TIM4_Encoder_Read
+** ¹¦ÄÜÃèÊö: ²É¼¯±àÂëÆ÷¼ÆÊıÖµ
+** ²ÎÊıËµÃ÷: None
+** ·µ»ØËµÃ÷: µ±Ç°±àÂëÆ÷¼ÆÊıÖµ
+** ´´½¨ÈËÔ±: RC
 ********************************************************************************/
 int TIM4_Encoder_Read(void)
 {

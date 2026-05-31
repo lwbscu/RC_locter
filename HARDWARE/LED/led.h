@@ -2,9 +2,9 @@
 #define _LED_H
 #include "sys.h"
 
-//LEDç«¯å£å®šä¹‰
+//LED¶Ë¿Ú¶¨Òå
 #define LED_ON()  GPIO_SetBits(GPIOA, GPIO_Pin_15)
 #define LED_OFF() GPIO_ResetBits(GPIOA, GPIO_Pin_15)
 
-void LED_Init(void);  //åˆå§‹åŒ–
+void LED_Init(void);  //³õÊ¼»¯
 #endif

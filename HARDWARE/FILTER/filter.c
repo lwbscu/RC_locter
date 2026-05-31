@@ -1,9 +1,9 @@
 #include "filter.h"
 
-//æ»‘åŠ¨çª—å£æ»¤æ³¢ä½¿ç”¨çš„ç»“æž„ä½“
+//»¬¶¯´°¿ÚÂË²¨Ê¹ÓÃµÄ½á¹¹Ìå
 WindowFilterStruct Gyro_Window;
 
-//æ»‘åŠ¨çª—å£æ»¤æ³¢ç»“æž„ä½“åˆå§‹åŒ–
+//»¬¶¯´°¿ÚÂË²¨½á¹¹Ìå³õÊ¼»¯
 void WindowFilterStructInit(WindowFilterStruct *Window, uint8_t len, int32_t offset)
 {
 	uint8_t i;
@@ -16,16 +16,16 @@ void WindowFilterStructInit(WindowFilterStruct *Window, uint8_t len, int32_t off
 	}
 }
 
-//æ»‘åŠ¨çª—å£æ»¤æ³¢
+//»¬¶¯´°¿ÚÂË²¨
 float WindowFilter(WindowFilterStruct *Window, int32_t inPut)
 {
-	Window->sum -= Window->buf[Window->index];//å‡åŽ»é˜Ÿåˆ—ä¸­çš„æœ€åŽä¸€é¡¹
-	Window->sum += inPut;                     //åŠ ä¸Šæ–°çš„è¾“å…¥
-	Window->buf[Window->index++] = inPut;     //æ›´æ–°é˜Ÿåˆ—
+	Window->sum -= Window->buf[Window->index];//¼õÈ¥¶ÓÁÐÖÐµÄ×îºóÒ»Ïî
+	Window->sum += inPut;                     //¼ÓÉÏÐÂµÄÊäÈë
+	Window->buf[Window->index++] = inPut;     //¸üÐÂ¶ÓÁÐ
 
 	if (Window->index >= Window->len)
 		Window->index = 0;
 
-	return (float)Window->sum / (float)Window->len; //è¿”å›žç»“æžœ
+	return (float)Window->sum / (float)Window->len; //·µ»Ø½á¹û
 }
 

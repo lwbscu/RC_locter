@@ -3,7 +3,7 @@
 <title>Static Call Graph - [..\OBJ\Template.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\OBJ\Template.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Wed May 27 15:15:23 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Sun May 31 12:50:43 2026
 <BR><P>
 <H3>Maximum Stack Usage =        656 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -670,7 +670,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[a3]"></a>Locator_ApplyLidarPose</STRONG> (Thumb, 780 bytes, Stack size 72 bytes, locator.o(.text))
+<P><STRONG><a name="[a3]"></a>Locator_ApplyLidarPose</STRONG> (Thumb, 784 bytes, Stack size 72 bytes, locator.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = Locator_ApplyLidarPose &rArr; Locator_UpdateAutoCalib &rArr; __hardfp_sqrtf &rArr; __set_errno
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Locator_UpdateAutoCalib
@@ -681,7 +681,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[b1]"></a>Locator_Filter_ReadYaw</STRONG> (Thumb, 346 bytes, Stack size 40 bytes, locator.o(.text))
+<P><STRONG><a name="[b1]"></a>Locator_Filter_ReadYaw</STRONG> (Thumb, 336 bytes, Stack size 40 bytes, locator.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = Locator_Filter_ReadYaw &rArr; XV7011_ReadData32 &rArr; XV7011_ReadBytes &rArr; SPI1_RW_Byte
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;AngleNormal
@@ -691,7 +691,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TIM3_IRQHandler
 </UL>
 
-<P><STRONG><a name="[a2]"></a>Locator_Calculate</STRONG> (Thumb, 974 bytes, Stack size 96 bytes, locator.o(.text))
+<P><STRONG><a name="[a2]"></a>Locator_Calculate</STRONG> (Thumb, 984 bytes, Stack size 96 bytes, locator.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = Locator_Calculate &rArr; AngleDiff
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_sin_f32
@@ -2364,7 +2364,7 @@ Local Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[a3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Locator_ApplyLidarPose
 </UL>
 
-<P><STRONG><a name="[d5]"></a>Locator_ResetAutoCalibState</STRONG> (Thumb, 248 bytes, Stack size 0 bytes, locator.o(.text))
+<P><STRONG><a name="[d5]"></a>Locator_ResetAutoCalibState</STRONG> (Thumb, 258 bytes, Stack size 0 bytes, locator.o(.text))
 <BR><BR>[Called By]<UL><LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Locator_ResetPose
 </UL>
 
@@ -2392,7 +2392,7 @@ Local Symbols
 <LI><a href="#[a3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Locator_ApplyLidarPose
 </UL>
 
-<P><STRONG><a name="[d9]"></a>Locator_UpdateAutoCalib</STRONG> (Thumb, 884 bytes, Stack size 72 bytes, locator.o(.text))
+<P><STRONG><a name="[d9]"></a>Locator_UpdateAutoCalib</STRONG> (Thumb, 938 bytes, Stack size 72 bytes, locator.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = Locator_UpdateAutoCalib &rArr; __hardfp_sqrtf &rArr; __set_errno
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;AngleDiff

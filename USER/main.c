@@ -21,14 +21,14 @@
 		NVIC_SystemReset();
 	}
 
-	// ä¸»å‡½æ•°
+	// Ö÷º¯Êı
 	int main(void)
 	{
 		float lidar_snapshot_x;
 		float lidar_snapshot_y;
 		float lidar_snapshot_yaw;
-		NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2); // è®¾ç½®
-		delay_init(168);								// å»¶æ—¶å‡½æ•°åˆå§‹åŒ–ä¸­æ–­ä¼˜å…ˆçº§åˆ†ç»„2
+		NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2); // ÉèÖÃ
+		delay_init(168);								// ÑÓÊ±º¯Êı³õÊ¼»¯ÖĞ¶ÏÓÅÏÈ¼¶·Ö×é2
 
 		// LED_Init();
 		// LED_ON();
@@ -42,7 +42,7 @@
 			{
 				System_Reset();
 			}
-			if (locatorCalflag == 1) // è¯»10æ¬¡é™€èºä»ªæ•°æ®å°±è·‘ä¸€æ¬¡ï¼ˆ1ms/1æ¬¡ï¼‰
+			if (locatorCalflag == 1) // ¶Á10´ÎÍÓÂİÒÇÊı¾İ¾ÍÅÜÒ»´Î£¨1ms/1´Î£©
 			{
 				Locator_Calculate(&locator);
 				locatorCalflag = 0;
